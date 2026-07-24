@@ -122,6 +122,14 @@ void PowerPackBLE::gattc_event_handler(esp_gattc_cb_event_t event, esp_gatt_if_t
       }
       break;
     }
+    case ESP_GATTC_WRITE_CHAR_EVT: {
+      // The device's actual response to a control write — status 0 == accepted.
+      // A non-zero status here means the unit rejected the setting (auth, format,
+      // out-of-range value, …), which a local queue-OK would otherwise hide.
+      ESP_LOGI(TAG, "control write result: handle=0x%04x status=0x%02x", param->write.handle,
+               param->write.status);
+      break;
+    }
     case ESP_GATTC_NOTIFY_EVT: {
       ESP_LOGVV(TAG, "notify handle=0x%04x len=%d (want 0x%04x)", param->notify.handle,
                param->notify.value_len, this->char_handle_);
