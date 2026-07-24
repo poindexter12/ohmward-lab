@@ -140,3 +140,23 @@ button:
     name: "PowerPack Grid Mode (restore gicl)"
     on_press:
       - lambda: "id(pp_ctl).enable_grid_mode();"
+
+# Output-enable switches (usoe = USB output, axoe = aux/12V output). These are
+# binary and physically observable — flipping them is the clean proof that a
+# control write actually takes effect. `optimistic` since we don't read the
+# switch state back (watch the device + the MODE/SETTINGS log line instead).
+switch:
+  - platform: template
+    name: "PowerPack USB Output"
+    optimistic: true
+    turn_on_action:
+      - lambda: 'id(pp_ctl).send_setting("usoe", 1);'
+    turn_off_action:
+      - lambda: 'id(pp_ctl).send_setting("usoe", 0);'
+  - platform: template
+    name: "PowerPack 12V Output"
+    optimistic: true
+    turn_on_action:
+      - lambda: 'id(pp_ctl).send_setting("axoe", 1);'
+    turn_off_action:
+      - lambda: 'id(pp_ctl).send_setting("axoe", 0);'
