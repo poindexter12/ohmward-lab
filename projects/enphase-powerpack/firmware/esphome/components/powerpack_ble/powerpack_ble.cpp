@@ -228,6 +228,26 @@ void PowerPackBLE::publish_frame_(const std::string &json) {
   float gicl = extract_num(json, "gicl");
   if (!std::isnan(gicl) && gicl > 0)
     this->last_gicl_ = gicl;
+
+  // Diagnostic: watch the candidate mode/setting fields and re-log only when one
+  // changes. Toggling grid/battery on the unit's own display will flip exactly the
+  // field(s) we need to write over BLE — this names them for us.
+  static const char *const MODE_KEYS[] = {"op_m", "bat_m", "ac_m", "conn_m",
+                                          "dmse", "slse", "gicl", "fchg", "usoe", "axoe"};
+  std::string sig;
+  for (auto *k : MODE_KEYS) {
+    float v = extract_num(json, k);
+    char part[24];
+    if (std::isnan(v))
+      snprintf(part, sizeof(part), "%s=? ", k);
+    else
+      snprintf(part, sizeof(part), "%s=%d ", k, (int) v);
+    sig += part;
+  }
+  if (sig != this->mode_sig_) {
+    ESP_LOGI(TAG, "MODE/SETTINGS: %s", sig.c_str());
+    this->mode_sig_ = sig;
+  }
 }
 
 void PowerPackBLE::send_command_(const std::string &json) {

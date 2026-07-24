@@ -58,6 +58,7 @@ class PowerPackBLE : public Component, public ble_client::BLEClientNode {
   uint16_t char_handle_{0};
   uint16_t control_handle_{0};
   float last_gicl_{NAN};  // device's last-seen non-zero grid input limit (for restore)
+  std::string mode_sig_;  // last logged mode/settings signature (log only on change)
   std::string buf_;
   std::vector<std::pair<std::string, sensor::Sensor *>> fields_;
 };
