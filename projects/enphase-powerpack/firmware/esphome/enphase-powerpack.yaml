@@ -127,36 +127,43 @@ binary_sensor:
   - platform: status
     name: "PowerPack Status"
 
-# Control test (reverse-engineered plaintext JSON writes to char ...0014).
-# "Battery Mode" sets gicl=0 (take nothing from the wall → run on battery).
-# "Grid Mode" restores the device's own last non-zero gicl. Watch "Grid Input"
-# (grid_import_W) and "Storage Power" (storage_W) to confirm the effect.
-button:
-  - platform: template
-    name: "PowerPack Battery Mode (gicl=0)"
-    on_press:
-      - lambda: "id(pp_ctl).enable_battery_mode();"
-  - platform: template
-    name: "PowerPack Grid Mode (restore gicl)"
-    on_press:
-      - lambda: "id(pp_ctl).enable_grid_mode();"
-
-# Output-enable switches (usoe = USB output, axoe = aux/12V output). These are
-# binary and physically observable — flipping them is the clean proof that a
-# control write actually takes effect. `optimistic` since we don't read the
-# switch state back (watch the device + the MODE/SETTINGS log line instead).
+# Controls. NOTE: the PowerPack has no "battery vs grid" mode — it's an automatic
+# UPS (grid present = passthrough + charge; grid lost = battery in <10ms). To force
+# battery you physically unplug AC. So we expose only the settings that ARE
+# user-controllable, all via the proven plaintext write path to char ...0014
+# (confirmed live: toggling USB/12V physically switches those outputs, status 0x00).
 switch:
   - platform: template
-    name: "PowerPack USB Output"
+    name: "PowerPack USB Output"      # usoe
     optimistic: true
     turn_on_action:
       - lambda: 'id(pp_ctl).send_setting("usoe", 1);'
     turn_off_action:
       - lambda: 'id(pp_ctl).send_setting("usoe", 0);'
   - platform: template
-    name: "PowerPack 12V Output"
+    name: "PowerPack 12V Output"      # axoe
     optimistic: true
     turn_on_action:
       - lambda: 'id(pp_ctl).send_setting("axoe", 1);'
     turn_off_action:
       - lambda: 'id(pp_ctl).send_setting("axoe", 0);'
+  - platform: template
+    name: "PowerPack Fast Charge"     # fchg
+    optimistic: true
+    turn_on_action:
+      - lambda: 'id(pp_ctl).send_setting("fchg", 1);'
+    turn_off_action:
+      - lambda: 'id(pp_ctl).send_setting("fchg", 0);'
+
+number:
+  # gicl = AC grid input current limit (how much the unit draws from the wall,
+  # shared between charging + passthrough). 150 ≈ 15 A; exact units unconfirmed.
+  # Lower it to throttle wall draw on a weak circuit; it is NOT a battery/grid switch.
+  - platform: template
+    name: "PowerPack Grid Input Limit"
+    optimistic: true
+    min_value: 0
+    max_value: 150
+    step: 10
+    set_action:
+      - lambda: 'id(pp_ctl).send_setting("gicl", (int) x);'
