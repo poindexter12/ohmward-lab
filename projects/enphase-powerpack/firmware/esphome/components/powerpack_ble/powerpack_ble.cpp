@@ -6,6 +6,7 @@
 #include <esp_gap_ble_api.h>
 #include <cmath>
 #include <cstdlib>
+#include <cstdio>
 
 namespace esphome {
 namespace powerpack_ble {
@@ -32,6 +33,7 @@ void PowerPackBLE::dump_config() {
   ESP_LOGCONFIG(TAG, "Enphase PowerPack BLE:");
   ESP_LOGCONFIG(TAG, "  service:        %s", this->service_uuid_str_.c_str());
   ESP_LOGCONFIG(TAG, "  characteristic: %s", this->char_uuid_str_.c_str());
+  ESP_LOGCONFIG(TAG, "  control char:   %s", this->control_uuid_str_.c_str());
   ESP_LOGCONFIG(TAG, "  fields:         %u", (unsigned) this->fields_.size());
 }
 
@@ -60,6 +62,17 @@ void PowerPackBLE::subscribe_() {
   this->char_handle_ = characteristic->handle;
   ESP_LOGI(TAG, "found telemetry characteristic, handle 0x%04x — registering for notify",
            this->char_handle_);
+  // Resolve the control (write) characteristic on the same service, if configured.
+  if (!this->control_uuid_str_.empty()) {
+    auto ctl_chr = esp32_ble::ESPBTUUID::from_raw(this->control_uuid_str_);
+    auto *ctl = this->parent()->get_characteristic(svc, ctl_chr);
+    if (ctl == nullptr) {
+      ESP_LOGW(TAG, "control characteristic %s not found", this->control_uuid_str_.c_str());
+    } else {
+      this->control_handle_ = ctl->handle;
+      ESP_LOGI(TAG, "found control characteristic, handle 0x%04x", this->control_handle_);
+    }
+  }
   // Kick off pairing/encryption in parallel; data only flows on an authenticated link.
   auto enc = esp_ble_set_encryption(this->parent()->get_remote_bda(), ESP_BLE_SEC_ENCRYPT_NO_MITM);
   ESP_LOGI(TAG, "requesting link encryption (status=%d)", enc);
@@ -124,6 +137,7 @@ void PowerPackBLE::gattc_event_handler(esp_gattc_cb_event_t event, esp_gatt_if_t
     case ESP_GATTC_CLOSE_EVT: {
       this->buf_.clear();
       this->char_handle_ = 0;
+      this->control_handle_ = 0;
       break;
     }
     default:
@@ -201,6 +215,46 @@ void PowerPackBLE::publish_frame_(const std::string &json) {
     if (!std::isnan(v))
       field.second->publish_state(v);
   }
+  // Remember the device's own non-zero grid input limit so "grid mode" can restore
+  // it without us needing to know gicl's units or the correct "on" value.
+  float gicl = extract_num(json, "gicl");
+  if (!std::isnan(gicl) && gicl > 0)
+    this->last_gicl_ = gicl;
+}
+
+void PowerPackBLE::send_command_(const std::string &json) {
+  if (this->control_handle_ == 0) {
+    ESP_LOGW(TAG, "control write ignored — no control characteristic (not connected?)");
+    return;
+  }
+  ESP_LOGI(TAG, "control write -> %s", json.c_str());
+  auto status = esp_ble_gattc_write_char(
+      this->parent()->get_gattc_if(), this->parent()->get_conn_id(), this->control_handle_,
+      json.size(), (uint8_t *) json.data(), ESP_GATT_WRITE_TYPE_RSP, ESP_GATT_AUTH_REQ_NO_MITM);
+  if (status != ESP_OK)
+    ESP_LOGW(TAG, "control write queue failed, status=%d", status);
+}
+
+void PowerPackBLE::send_setting(const std::string &key, int value) {
+  // Setting shape from the app: {"i": 1, "v": 1, "t": 8, "s": "<key>", "n": <value>}
+  char buf[96];
+  snprintf(buf, sizeof(buf), "{\"i\": 1, \"v\": 1, \"t\": 8, \"s\": \"%s\", \"n\": %d}",
+           key.c_str(), value);
+  this->send_command_(buf);
+}
+
+void PowerPackBLE::enable_battery_mode() {
+  ESP_LOGI(TAG, "battery mode: gicl -> 0 (last grid limit seen: %.0f)", this->last_gicl_);
+  this->send_setting("gicl", 0);
+}
+
+void PowerPackBLE::enable_grid_mode() {
+  if (std::isnan(this->last_gicl_)) {
+    ESP_LOGW(TAG, "grid mode: no non-zero gicl seen yet — cannot restore; skipping");
+    return;
+  }
+  ESP_LOGI(TAG, "grid mode: gicl -> %.0f (restored)", this->last_gicl_);
+  this->send_setting("gicl", (int) this->last_gicl_);
 }
 
 }  // namespace powerpack_ble

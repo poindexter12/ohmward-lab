@@ -32,7 +32,8 @@ external_components:
   - source:
       type: git
       url: https://github.com/poindexter12/ohmward-lab
-      ref: main
+      ref: powerpack-notify-debug   # TEMP: testing control write; revert to main before merge
+      refresh: 0s                    # bypass the git component cache so pushes build immediately
       path: projects/enphase-powerpack/firmware/esphome/components
     components: [powerpack_ble]
 
@@ -68,6 +69,7 @@ ble_client:
 
 # Custom component: connect unbonded, subscribe directly to the telemetry char, parse JSON.
 powerpack_ble:
+  id: pp_ctl
   ble_client_id: pp_client
   service_uuid: ${json_service_uuid}
   characteristic_uuid: ${json_char_uuid}
@@ -124,3 +126,17 @@ text_sensor:
 binary_sensor:
   - platform: status
     name: "PowerPack Status"
+
+# Control test (reverse-engineered plaintext JSON writes to char ...0014).
+# "Battery Mode" sets gicl=0 (take nothing from the wall → run on battery).
+# "Grid Mode" restores the device's own last non-zero gicl. Watch "Grid Input"
+# (grid_import_W) and "Storage Power" (storage_W) to confirm the effect.
+button:
+  - platform: template
+    name: "PowerPack Battery Mode (gicl=0)"
+    on_press:
+      - lambda: "id(pp_ctl).enable_battery_mode();"
+  - platform: template
+    name: "PowerPack Grid Mode (restore gicl)"
+    on_press:
+      - lambda: "id(pp_ctl).enable_grid_mode();"

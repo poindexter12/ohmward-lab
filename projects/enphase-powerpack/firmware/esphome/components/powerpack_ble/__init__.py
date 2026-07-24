@@ -34,6 +34,7 @@ PowerPackBLE = powerpack_ble_ns.class_(
 
 CONF_SERVICE_UUID = "service_uuid"
 CONF_CHARACTERISTIC_UUID = "characteristic_uuid"
+CONF_CONTROL_CHARACTERISTIC_UUID = "control_characteristic_uuid"
 
 
 def _s(unit, dclass, sclass, decimals):
@@ -98,6 +99,10 @@ CONFIG_SCHEMA = (
             cv.Optional(
                 CONF_CHARACTERISTIC_UUID, default="6d1b33f8-0010-11eb-a8b3-0242ac130003"
             ): cv.string,
+            cv.Optional(
+                CONF_CONTROL_CHARACTERISTIC_UUID,
+                default="6d1b33f8-0014-11eb-a8b3-0242ac130003",
+            ): cv.string,
             **{cv.Optional(k): schema for k, (_, schema) in SENSORS.items()},
         }
     )
@@ -112,6 +117,7 @@ async def to_code(config):
     await ble_client.register_ble_node(var, config)
     cg.add(var.set_service_uuid(config[CONF_SERVICE_UUID]))
     cg.add(var.set_characteristic_uuid(config[CONF_CHARACTERISTIC_UUID]))
+    cg.add(var.set_control_characteristic_uuid(config[CONF_CONTROL_CHARACTERISTIC_UUID]))
     for key, (json_key, _) in SENSORS.items():
         if key in config:
             sens = await sensor.new_sensor(config[key])

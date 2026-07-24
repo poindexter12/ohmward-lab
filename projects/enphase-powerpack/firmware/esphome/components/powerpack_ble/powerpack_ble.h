@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 #include <utility>
+#include <cmath>
 
 #ifdef USE_ESP32
 
@@ -30,18 +31,33 @@ class PowerPackBLE : public Component, public ble_client::BLEClientNode {
 
   void set_service_uuid(const std::string &s) { this->service_uuid_str_ = s; }
   void set_characteristic_uuid(const std::string &s) { this->char_uuid_str_ = s; }
+  void set_control_characteristic_uuid(const std::string &s) { this->control_uuid_str_ = s; }
   void add_field(const std::string &json_key, sensor::Sensor *s) {
     this->fields_.emplace_back(json_key, s);
   }
+
+  // --- Control (write) surface ---
+  // The app writes plaintext JSON settings to a sibling characteristic on the same
+  // service. `t:8` is the setting shape: {"i":1,"v":1,"t":8,"s":<key>,"n":<value>}.
+  // Reverse-engineered from com.enphaseenergy.myenlighten (class PesBleDevice).
+  void send_setting(const std::string &key, int value);
+  // gicl = AC/grid input current limit. 0 = take nothing from the wall (run on
+  // battery); restoring the device's own last non-zero value re-enables grid.
+  void enable_battery_mode();
+  void enable_grid_mode();
 
  protected:
   void subscribe_();
   void process_buffer_();
   void publish_frame_(const std::string &json);
+  void send_command_(const std::string &json);
 
   std::string service_uuid_str_;
   std::string char_uuid_str_;
+  std::string control_uuid_str_;
   uint16_t char_handle_{0};
+  uint16_t control_handle_{0};
+  float last_gicl_{NAN};  // device's last-seen non-zero grid input limit (for restore)
   std::string buf_;
   std::vector<std::pair<std::string, sensor::Sensor *>> fields_;
 };
