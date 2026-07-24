@@ -33,8 +33,8 @@ external_components:
       type: git
       url: https://github.com/poindexter12/ohmward-lab
       ref: powerpack-notify-debug   # TEMP: testing control write; revert to main before merge
-      refresh: 0s                    # bypass the git component cache so pushes build immediately
       path: projects/enphase-powerpack/firmware/esphome/components
+    refresh: 0s   # bypass the git component cache so pushes build immediately
     components: [powerpack_ble]
 
 wifi:
