@@ -13,7 +13,7 @@ Built using:
 - USB power (no custom wiring — the ESP32 just needs to be within ~10 m of the unit)
 
 The `powerpack_ble` ESPHome component (and the protocol/telemetry docs) live in their own
-public repo, **[poindexter12/powerpack](https://github.com/poindexter12/powerpack)** — this
+public repo, **[poindexter12/enphase-powerpack-1500](https://github.com/poindexter12/enphase-powerpack-1500)** — this
 project just consumes it via `external_components` and keeps the home-specific config.
 
 ## Contents
@@ -27,5 +27,5 @@ project just consumes it via `external_components` and keeps the home-specific c
 - [x] BLE protocol reverse-engineered (plaintext JSON telemetry)
 - [x] ESPHome firmware (~38 sensors, full scalar telemetry)
 - [x] Control (USB/12V outputs, fast charge, grid input limit) via plaintext writes — confirmed live
-- [x] Component extracted to [poindexter12/powerpack](https://github.com/poindexter12/powerpack)
+- [x] Component extracted to [poindexter12/enphase-powerpack-1500](https://github.com/poindexter12/enphase-powerpack-1500)
 - [ ] Long-term reliability (BLE hold, reconnect behavior)

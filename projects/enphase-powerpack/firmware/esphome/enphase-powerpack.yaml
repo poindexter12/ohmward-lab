@@ -29,7 +29,7 @@ esp32:
 
 external_components:
   # Component lives in its own public repo (Jura-style); this project just consumes it.
-  - source: github://poindexter12/powerpack
+  - source: github://poindexter12/enphase-powerpack-1500
     refresh: 0s   # bypass the git component cache so component pushes build immediately
     components: [powerpack_ble]
 

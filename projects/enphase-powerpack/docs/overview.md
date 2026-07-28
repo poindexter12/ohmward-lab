@@ -15,7 +15,7 @@ Fully local — no Enphase cloud, no phone app in the loop.
 4. A standard **Battery Service** (`0x2A19`) also exposes SOC as a plain 0–100% byte — a simple
    fallback and a "BLE is connected" signal.
 
-See the component repo's [ble-protocol.md](https://github.com/poindexter12/powerpack/blob/main/docs/ble-protocol.md) for the protocol and [telemetry-fields.md](https://github.com/poindexter12/powerpack/blob/main/docs/telemetry-fields.md) for the field map (moved there with the `powerpack_ble` extraction).
+See the component repo's [ble-protocol.md](https://github.com/poindexter12/enphase-powerpack-1500/blob/main/docs/ble-protocol.md) for the protocol and [telemetry-fields.md](https://github.com/poindexter12/enphase-powerpack-1500/blob/main/docs/telemetry-fields.md) for the field map (moved there with the `powerpack_ble` extraction).
 
 ## Why BLE (not WiFi)
 The PowerPack joins WiFi but exposes **no local service** — every TCP port is closed; it only
