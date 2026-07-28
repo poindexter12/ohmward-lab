@@ -28,13 +28,9 @@ esp32:
       minimum_chip_revision: "3.0"
 
 external_components:
-  # Pulled from GitHub so only THIS yaml needs to live on the ESPHome server.
-  - source:
-      type: git
-      url: https://github.com/poindexter12/ohmward-lab
-      ref: powerpack-notify-debug   # TEMP: testing control write; revert to main before merge
-      path: projects/enphase-powerpack/firmware/esphome/components
-    refresh: 0s   # bypass the git component cache so pushes build immediately
+  # Component lives in its own public repo (Jura-style); this project just consumes it.
+  - source: github://poindexter12/powerpack
+    refresh: 0s   # bypass the git component cache so component pushes build immediately
     components: [powerpack_ble]
 
 wifi:

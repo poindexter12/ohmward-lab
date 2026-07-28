@@ -27,5 +27,5 @@ the bond and then the central refuses to reconnect (encryption timeout). Keep it
 log). If the address ever rotates, we'd match by name via a small custom component instead.
 
 ## Values look wrong / units off
-Cross-check field names and units against `telemetry-fields.md` — the JSON keys are terse
+Cross-check field names and units against [telemetry-fields.md](https://github.com/poindexter12/powerpack/blob/main/docs/telemetry-fields.md) (in the component repo) — the JSON keys are terse
 (`uiBatP`, `storage_W`, `bat_avg_temp`, `ac_out_f`, …).

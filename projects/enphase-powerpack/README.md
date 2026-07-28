@@ -12,16 +12,20 @@ Built using:
 - Any BLE-capable ESP32 devkit (WROOM `esp32dev`, or a BLE-5 C3/C6/S3 — see troubleshooting)
 - USB power (no custom wiring — the ESP32 just needs to be within ~10 m of the unit)
 
+The `powerpack_ble` ESPHome component (and the protocol/telemetry docs) live in their own
+public repo, **[poindexter12/powerpack](https://github.com/poindexter12/powerpack)** — this
+project just consumes it via `external_components` and keeps the home-specific config.
+
 ## Contents
 
-- `docs/` – overview, the reverse-engineered BLE protocol, telemetry field map, troubleshooting, BOM
+- `docs/` – overview, troubleshooting, BOM (protocol + field map moved to the component repo)
 - `firmware/` – ESPHome configuration (`enphase-powerpack.yaml`)
 - `notes/` – experiments and logs
 
 ## Status
 
 - [x] BLE protocol reverse-engineered (plaintext JSON telemetry)
-- [x] ESPHome firmware (SOC + full telemetry)
-- [ ] First-boot confirmation of `powerpack_ble_mac` + `json_service_uuid` on hardware
+- [x] ESPHome firmware (~38 sensors, full scalar telemetry)
+- [x] Control (USB/12V outputs, fast charge, grid input limit) via plaintext writes — confirmed live
+- [x] Component extracted to [poindexter12/powerpack](https://github.com/poindexter12/powerpack)
 - [ ] Long-term reliability (BLE hold, reconnect behavior)
-- [ ] Control (settings/outputs) via the encrypted provisioning channel — future
