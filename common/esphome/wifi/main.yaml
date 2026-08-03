@@ -4,3 +4,6 @@
 wifi:
   ssid: !secret main_wifi_ssid
   password: !secret main_wifi_password
+  ap:
+    ssid: "${friendly_name} AP"
+    password: !secret fallback_ap_password

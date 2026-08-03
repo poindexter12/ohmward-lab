@@ -1,6 +1,6 @@
 # Universal base configuration shared across all devices.
-# Provides: logger, WiFi (default IoT network + fallback AP), OTA updates,
-# and captive portal fallback. API stays device-specific (per-device key).
+# Provides: esphome identity, logger, OTA updates, and captive portal.
+# WiFi lives in the zone packages; API stays device-specific (per-device key).
 #
 # Consumed by the ROOT WRAPPER yamls (paths relative to the entry config):
 #   packages:
@@ -8,10 +8,10 @@
 #     wifi_zone: !include common/esphome/wifi/<default|kitchen|garage|main>.yaml
 #     diagnostics: !include common/esphome/diagnostics.yaml
 #     <device>: !include projects/<p>/firmware/esphome/<device>.yaml
-# WiFi zone switcher: base provides ONLY the fallback AP; every wrapper must
-# include exactly one zone. Forgetting it still validates (AP-only) but the
-# device won't join wifi.
-# Requires substitutions: name, friendly_name (device identity + AP ssid).
+# NO wifi here: every instance includes exactly one zone package from
+# common/esphome/wifi/ (default | kitchen | garage | main), which carries the
+# creds AND the fallback AP.
+# Requires substitutions: name, friendly_name.
 
 esphome:
   name: ${name}
@@ -19,11 +19,6 @@ esphome:
   friendly_name: ${friendly_name}
 
 logger:
-
-wifi:
-  ap:
-    ssid: "${friendly_name} AP"
-    password: !secret fallback_ap_password
 
 ota:
   - platform: esphome
