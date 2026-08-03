@@ -21,12 +21,14 @@ config in here follows.
   Multi-unit families (hat-display, home-assistant-voice) share one project;
   the shared family package sits next to the unit yamls and is included
   same-dir (`!include hat-display.yaml`).
-- Root wrapper `/<device-name>.yaml`: one `packages:` stanza including the
-  project yaml — exists only because the thomas dashboard lists top-level
-  yamls. Never put config in wrappers.
-- `!include` paths are relative to the file containing them: wrappers use
-  repo-root-relative paths; device yamls reach common via
-  `../../../../common/esphome/...`.
+- Root wrapper `/<device-name>.yaml` is the deployment manifest AND build
+  entry point: one `packages:` stanza composing base + ONE wifi zone +
+  diagnostics + the device yaml (overlay devices compose just the device
+  yaml). No literal config in wrappers beyond that stanza.
+- All common includes live in the wrappers, where paths are plain
+  `common/esphome/...` / `projects/...` relative to the entry config. Device
+  yamls never path-climb (`../../..` is banned); the only include they may
+  contain is a same-dir family package (`!include hat-display.yaml`).
 
 ## Secrets (repo is PUBLIC — never commit a value)
 

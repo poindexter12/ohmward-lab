@@ -6,11 +6,8 @@ substitutions:
   friendly_name: Jura E6
   device_description: Jura E6 Coffee Machine in Kitchen
 
-packages:
-  base: !include ../../../../common/esphome/base.yaml
-  wifi_zone: !include ../../../../common/esphome/wifi/kitchen.yaml
-  diagnostics: !include ../../../../common/esphome/diagnostics.yaml
-
+# Base / wifi zone / diagnostics packages are composed by the root wrapper
+# (esphome-jura.yaml at repo root) — this file is device-specific config only.
 esphome:
   name: $devicename
   comment: ${device_description}
