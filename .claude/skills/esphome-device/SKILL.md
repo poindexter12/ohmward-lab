@@ -24,8 +24,8 @@ validation via `uvx esphome`.
 3. `.gitignore` in that dir: `/.esphome/` and `/secrets.yaml`. Short README.md
    in the project root.
 4. Root wrapper `/<device-name>.yaml` (copy an existing one): a single
-   packages stanza composing base + ONE wifi zone (kitchen | garage |
-   main-bedroom) + diagnostics + the project yaml. Overlay devices (voice,
+   packages stanza composing base + ONE wifi zone (default | kitchen |
+   garage | main) + diagnostics + the project yaml. Overlay devices (voice,
    nspanel) compose only the project yaml. Device yamls never use `../`
    includes — common includes belong in the wrapper.
 5. Add new secret NAMES to `common/esphome/secrets.yaml.example`; add

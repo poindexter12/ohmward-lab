@@ -4,6 +4,6 @@
 # Device config lives at: projects/emporia-vue-3/firmware/esphome/emporia-vue-3.yaml
 packages:
   base: !include common/esphome/base.yaml
-  wifi_zone: !include common/esphome/wifi/main-bedroom.yaml
+  wifi_zone: !include common/esphome/wifi/default.yaml
   diagnostics: !include common/esphome/diagnostics.yaml
   emporia_vue_3: !include projects/emporia-vue-3/firmware/esphome/emporia-vue-3.yaml

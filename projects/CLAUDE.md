@@ -38,13 +38,15 @@ config in here follows.
 - API keys: `<device_name_snake_case>__encryption-key`, one per device. The
   value is immutable once a device is flashed — regenerating breaks the HA
   pairing.
-- WiFi zone switcher: base carries only the fallback AP; every base-consuming
-  device includes exactly ONE zone package from `common/esphome/wifi/`
-  (`kitchen` | `garage` | `main-bedroom`). main-bedroom is the primary AP and
-  keeps the plain `wifi_ssid`/`wifi_password` secret names (overlay devices —
-  voice, nspanel — reference those directly). Device-local `wifi:` blocks hold
-  only net details (domain, manual_ip, tuning) — the includer wins per-key.
-  `api:` stays OUT of base (per-device key).
+- WiFi zone switcher: base carries only the fallback AP; every wrapper
+  includes exactly ONE zone package from `common/esphome/wifi/`
+  (`default` | `kitchen` | `garage` | `main`). `default` is the primary IoT
+  network and keeps the plain `wifi_ssid`/`wifi_password` secret names
+  (overlay devices — voice, nspanel — reference those directly); `main` is a
+  separate AP (`main_wifi_*`), included only when a device lives on it.
+  Device-local `wifi:` blocks hold only net details (domain, manual_ip,
+  tuning) — the includer wins per-key. `api:` stays OUT of base
+  (per-device key).
 - Shared: `ota_password`, `fallback_ap_password`. Exception: nspanel's OTA
   password is its wifi password (upstream migration requirement).
 - All names are cataloged in `common/esphome/secrets.yaml.example`.

@@ -5,7 +5,7 @@
 # Consumed by the ROOT WRAPPER yamls (paths relative to the entry config):
 #   packages:
 #     base: !include common/esphome/base.yaml
-#     wifi_zone: !include common/esphome/wifi/<kitchen|garage|main-bedroom>.yaml
+#     wifi_zone: !include common/esphome/wifi/<default|kitchen|garage|main>.yaml
 #     diagnostics: !include common/esphome/diagnostics.yaml
 #     <device>: !include projects/<p>/firmware/esphome/<device>.yaml
 # WiFi zone switcher: base provides ONLY the fallback AP; every wrapper must
