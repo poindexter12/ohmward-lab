@@ -17,6 +17,7 @@ enclosure files.
 
 - `trashcan-sensor` – ESP32 + dual HC-SR04 sensor to estimate trashcan fullness
 - `enphase-powerpack` – ESP32 BLE bridge exposing Enphase IQ PowerPack 1500 telemetry to Home Assistant
+- `home-assistant-voice` – off-the-shelf Home Assistant Voice PE units, built through the same GitOps flow
 
 ## Getting Started
 

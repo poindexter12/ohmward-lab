@@ -64,11 +64,13 @@ fi
 
 # ---- secrets ---------------------------------------------------------------
 # Root secrets.yaml is canonical (it holds the OTA password devices were
-# actually flashed with). Symlink it into the project dir so !secret resolves
-# no matter which yaml ESPHome treats as the entry point.
+# actually flashed with). Symlink it into every project's esphome dir so
+# !secret resolves no matter which yaml ESPHome treats as the entry point.
+# (pull.sh repeats this on every sync, covering projects added later.)
 [ -f "$CONFIG_DIR/secrets.yaml" ] || log "WARNING: no $CONFIG_DIR/secrets.yaml — builds will fail until it exists"
-ln -sfn ../../../../secrets.yaml \
-  "$CONFIG_DIR/projects/enphase-powerpack/firmware/esphome/secrets.yaml"
+for d in "$CONFIG_DIR"/projects/*/firmware/esphome; do
+  [ -d "$d" ] && ln -sfn ../../../../secrets.yaml "$d/secrets.yaml"
+done
 
 # ---- pull script + cron on flash (survives reboot) -------------------------
 log "installing pull script and cron entry under $FLASH_DIR"
@@ -79,6 +81,11 @@ cat > "$FLASH_DIR/pull.sh" <<EOF
 # (e.g. someone edited a tracked yaml via the dashboard editor) fails loudly
 # instead of merging — fix by reverting the local edit, never by force.
 docker exec '$CONTAINER' bash -c 'git config --global --replace-all safe.directory /config && git -C /config pull --ff-only origin $BRANCH'
+# Re-ensure the canonical secrets.yaml symlink in every project's esphome dir,
+# so projects added after initial setup work without a manual server visit.
+for d in $CONFIG_DIR/projects/*/firmware/esphome; do
+  if [ -d "\$d" ]; then ln -sfn ../../../../secrets.yaml "\$d/secrets.yaml"; fi
+done
 EOF
 
 cat > "$FLASH_DIR/esphome-gitops.cron" <<EOF
