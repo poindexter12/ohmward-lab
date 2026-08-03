@@ -1,0 +1,6 @@
+# Thin deploy wrapper for the ESPHome dashboard on thomas, where the config
+# root (/config) is a checkout of this repo and the dashboard only lists
+# top-level yamls. The real config lives with the project — edit THAT file:
+#   projects/hat-display/firmware/esphome/hat-primary-left.yaml
+packages:
+  hat_primary_left: !include projects/hat-display/firmware/esphome/hat-primary-left.yaml

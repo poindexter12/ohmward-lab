@@ -1,0 +1,225 @@
+# Shared hat display configuration — HAT OS v1.0.
+# Provides the full marquee display firmware: connectivity, SPI, backlight,
+# color globals, marquee/footer lights, fonts, hat_message, display lambda,
+# and standard diagnostics (uptime, WiFi signal, IP, restart button).
+# Device files only need: substitutions, esphome, and api (per-device key) —
+# include this file same-dir:  hat_display: !include hat-display.yaml
+
+packages:
+  base: !include ../../../../common/esphome/base.yaml
+  diagnostics: !include ../../../../common/esphome/diagnostics.yaml
+
+esp32:
+  board: esp32dev
+  framework:
+    type: arduino
+
+wifi:
+  ssid: !secret kitchen_wifi_ssid
+  password: !secret kitchen_wifi_password
+  domain: .iot
+  power_save_mode: none
+  fast_connect: true
+
+  ap:
+    ssid: "${friendly_name} AP"
+    password: !secret fallback_ap_password
+
+web_server:
+  port: 80
+  version: 3
+  local: true
+
+spi:
+  clk_pin: GPIO14
+  mosi_pin: GPIO13
+
+globals:
+  - id: marquee_r
+    type: float
+    restore_value: yes
+    initial_value: '1.0'
+  - id: marquee_g
+    type: float
+    restore_value: yes
+    initial_value: '1.0'
+  - id: marquee_b
+    type: float
+    restore_value: yes
+    initial_value: '1.0'
+  - id: footer_r
+    type: float
+    restore_value: yes
+    initial_value: '0.0'
+  - id: footer_g
+    type: float
+    restore_value: yes
+    initial_value: '0.7'
+  - id: footer_b
+    type: float
+    restore_value: yes
+    initial_value: '0.0'
+
+output:
+  - platform: ledc
+    pin: GPIO21
+    id: backlight_pwm
+
+  - platform: template
+    id: marquee_red_out
+    type: float
+    write_action:
+      - lambda: |-
+          id(marquee_r) = state;
+
+  - platform: template
+    id: marquee_green_out
+    type: float
+    write_action:
+      - lambda: |-
+          id(marquee_g) = state;
+
+  - platform: template
+    id: marquee_blue_out
+    type: float
+    write_action:
+      - lambda: |-
+          id(marquee_b) = state;
+
+  - platform: template
+    id: footer_red_out
+    type: float
+    write_action:
+      - lambda: |-
+          id(footer_r) = state;
+
+  - platform: template
+    id: footer_green_out
+    type: float
+    write_action:
+      - lambda: |-
+          id(footer_g) = state;
+
+  - platform: template
+    id: footer_blue_out
+    type: float
+    write_action:
+      - lambda: |-
+          id(footer_b) = state;
+
+number:
+  - platform: template
+    name: "${friendly_name} Marquee Speed"
+    id: marquee_speed
+    min_value: 5
+    max_value: 100
+    step: 1
+    optimistic: true
+    restore_value: true
+    initial_value: 30
+
+light:
+  - platform: monochromatic
+    output: backlight_pwm
+    id: backlight
+    restore_mode: ALWAYS_ON
+    default_transition_length: 0s
+  - platform: rgb
+    name: "${friendly_name} Marquee Color"
+    id: marquee_color
+    red: marquee_red_out
+    green: marquee_green_out
+    blue: marquee_blue_out
+    restore_mode: RESTORE_DEFAULT_ON
+  - platform: rgb
+    name: "${friendly_name} Footer Color"
+    id: footer_color
+    red: footer_red_out
+    green: footer_green_out
+    blue: footer_blue_out
+    restore_mode: RESTORE_DEFAULT_ON
+
+font:
+  - file: "gfonts://Roboto"
+    id: font_small
+    size: 18
+  - file: "gfonts://Roboto"
+    id: font_medium
+    size: 26
+  - file: "gfonts://Roboto"
+    id: font_footer
+    size: 12
+
+text:
+  - platform: template
+    name: "Hat Message"
+    id: hat_message
+    optimistic: true
+    restore_value: true
+    initial_value: "${friendly_name}"
+    mode: text
+
+display:
+  - platform: ili9xxx
+    model: ili9341
+    cs_pin: GPIO15
+    dc_pin: GPIO2
+    reset_pin: GPIO4
+    invert_colors: false
+    color_palette: 8BIT
+    data_rate: 2MHz
+    update_interval: 50ms
+    dimensions:
+      width: 320
+      height: 240
+    rotation: 180
+    lambda: |-
+      it.fill(Color::BLACK);
+
+      std::string msg = id(hat_message).state;
+      if (msg.empty()) {
+        msg = App.get_friendly_name();
+      }
+
+      uint8_t mr = (uint8_t) (id(marquee_r) * 255.0f);
+      uint8_t mg = (uint8_t) (id(marquee_g) * 255.0f);
+      uint8_t mb = (uint8_t) (id(marquee_b) * 255.0f);
+
+      uint8_t fr = (uint8_t) (id(footer_r) * 255.0f);
+      uint8_t fg = (uint8_t) (id(footer_g) * 255.0f);
+      uint8_t fb = (uint8_t) (id(footer_b) * 255.0f);
+
+      if (mr == 0 && mg == 0 && mb == 0) {
+        mr = 255;
+        mg = 255;
+        mb = 255;
+      }
+
+      int x1, y1, w, h;
+      it.get_text_bounds(0, 0, msg.c_str(), id(font_medium), TextAlign::TOP_LEFT, &x1, &y1, &w, &h);
+
+      const int screen_w = 320;
+      const int gap = 40;
+      const int total_w = w + gap;
+      const int start_x = screen_w;
+
+      int speed = (int) id(marquee_speed).state;
+      if (speed < 1) speed = 1;
+
+      int offset = (millis() / speed) % total_w;
+      int marquee_x = start_x - offset;
+
+      it.printf(marquee_x, 90, id(font_medium), Color(mr, mg, mb), "%s", msg.c_str());
+      it.printf(marquee_x + total_w, 90, id(font_medium), Color(mr, mg, mb), "%s", msg.c_str());
+
+      std::string footer = App.get_friendly_name();
+      footer += " - HAT OS v1.0";
+
+      it.printf(
+        318, 238,
+        id(font_footer),
+        Color(fr, fg, fb),
+        TextAlign::BOTTOM_RIGHT,
+        "%s",
+        footer.c_str()
+      );

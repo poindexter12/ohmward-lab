@@ -1,0 +1,16 @@
+# Universal base configuration shared across all devices.
+# Provides: logger, OTA updates, and captive portal fallback.
+# WiFi and API are zone/device-specific — configure those in your device file
+# or a family package (e.g. projects/hat-display/firmware/esphome/hat-display.yaml).
+#
+# Consume from a device yaml (paths are relative to the including file):
+#   packages:
+#     base: !include ../../../../common/esphome/base.yaml
+
+logger:
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+captive_portal:

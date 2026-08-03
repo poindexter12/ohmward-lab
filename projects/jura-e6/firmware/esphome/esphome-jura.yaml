@@ -1,0 +1,102 @@
+# Jura E6 coffee machine -> Home Assistant over the service UART (D1 mini).
+# Buttons drive Jura service-protocol commands (AN:/FA: codes) via cmd2jura().
+
+substitutions:
+  devicename: esphome-jura
+  friendly_name: Jura E6
+  device_description: Jura E6 Coffee Machine in Kitchen
+
+packages:
+  base: !include ../../../../common/esphome/base.yaml
+  diagnostics: !include ../../../../common/esphome/diagnostics.yaml
+
+esphome:
+  name: $devicename
+  comment: ${device_description}
+  platformio_options:
+    upload_speed: 115200
+
+esp8266:
+  board: d1_mini
+
+external_components:
+  # Our fork of tiaanv/jura (no upstream tags); pinned to a main commit.
+  - source: github://poindexter12/jura@bcf7c68e7d8ebb55a070321045c737b52d51a016
+    components: [jura]
+
+wifi:
+  ssid: !secret kitchen_wifi_ssid
+  password: !secret kitchen_wifi_password
+  domain: .iot
+
+  manual_ip:
+    static_ip: 192.168.30.137
+    subnet: 255.255.255.0
+    gateway: 192.168.30.1
+
+  ap:
+    ssid: "${friendly_name} AP"
+    password: !secret fallback_ap_password
+
+logger:
+  level: ERROR
+
+api:
+  encryption:
+    key: !secret esphome_jura__encryption-key
+
+uart:
+  tx_pin: D1
+  rx_pin: D2
+  baud_rate: 9600
+  id: uart_bus
+
+jura:
+  id: jura_coffee
+  uart_id: uart_bus
+  model: E6
+
+button:
+  - platform: template
+    name: 'Turn On Coffee Machine'
+    icon: "mdi:coffee-maker"
+    id: jura_turn_on
+    on_press:
+      - lambda: |-
+          auto result = id(jura_coffee).cmd2jura("AN:01");
+
+  - platform: template
+    name: 'Turn Off Coffee Machine'
+    icon: "mdi:coffee-maker-off"
+    id: jura_turn_off
+    on_press:
+      - lambda: |-
+          auto result = id(jura_coffee).cmd2jura("AN:02");
+
+  - platform: template
+    name: 'Make Hot Water'
+    icon: "mdi:cup-water"
+    id: jura_make_hot_water
+    on_press:
+      - lambda: |-
+          auto result = id(jura_coffee).cmd2jura("FA:06");
+
+  - platform: template
+    name: 'Make Coffee'
+    icon: "mdi:coffee"
+    id: jura_make_coffee
+    on_press:
+      - lambda: |-
+          auto result = id(jura_coffee).cmd2jura("FA:09");
+
+  - platform: template
+    name: 'Make Espresso'
+    icon: "mdi:coffee"
+    id: jura_make_espresso
+    on_press:
+      - lambda: |-
+          auto result = id(jura_coffee).cmd2jura("FA:04");
+
+  - platform: safe_mode
+    name: Safe Mode Boot
+    entity_category: diagnostic

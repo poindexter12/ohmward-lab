@@ -18,6 +18,14 @@ enclosure files.
 - `trashcan-sensor` – ESP32 + dual HC-SR04 sensor to estimate trashcan fullness
 - `enphase-powerpack` – ESP32 BLE bridge exposing Enphase IQ PowerPack 1500 telemetry to Home Assistant
 - `home-assistant-voice` – off-the-shelf Home Assistant Voice PE units, built through the same GitOps flow
+- `emporia-vue-3` – whole-panel energy monitor (16 CT clamps) with derived grid/solar/house sensors
+- `jura-e6` – Jura E6 coffee machine bridge over the service UART
+- `garage-door-fingerprint` – ESP32 + Grow fingerprint reader firing HA events
+- `nspanel` – Sonoff NSPanel via NSPanel-Easy (upstream-package overlay)
+- `hat-display` – HAT OS marquee displays (ESP32 + ILI9341), multi-unit family
+
+ESPHome conventions live in `projects/CLAUDE.md`; shared config packages in
+`common/esphome/`; deploy flow in `docs/esphome-deploy.md`.
 
 ## Getting Started
 

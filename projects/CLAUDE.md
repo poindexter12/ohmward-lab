@@ -1,0 +1,63 @@
+# ESPHome device conventions (projects/)
+
+Full add/change-a-device procedure: use the `esphome-device` skill. Deploy
+mechanics: `docs/esphome-deploy.md`. This file is the contract every ESPHome
+config in here follows.
+
+## Two device classes
+
+1. **Custom-hardware device** (emporia-vue-3, jura-e6, garage-door-fingerprint,
+   hat-display, enphase-powerpack): our yaml owns the config. Consumes
+   `common/esphome/base.yaml` (logger/ota/captive) + `common/esphome/diagnostics.yaml`
+   (wifi signal, uptime, IP/SSID, restart) via `packages:`.
+2. **Upstream-package overlay** (home-assistant-voice, nspanel): a vendor
+   package provides everything; our yaml is a thin overlay (identity, API key,
+   small overrides). These do NOT consume our base — the vendor package brings
+   its own ota/logger and doubling up causes conflicts.
+
+## Layout
+
+- Device config: `projects/<project>/firmware/esphome/<device-name>.yaml`.
+  Multi-unit families (hat-display, home-assistant-voice) share one project;
+  the shared family package sits next to the unit yamls and is included
+  same-dir (`!include hat-display.yaml`).
+- Root wrapper `/<device-name>.yaml`: one `packages:` stanza including the
+  project yaml — exists only because the thomas dashboard lists top-level
+  yamls. Never put config in wrappers.
+- `!include` paths are relative to the file containing them: wrappers use
+  repo-root-relative paths; device yamls reach common via
+  `../../../../common/esphome/...`.
+
+## Secrets (repo is PUBLIC — never commit a value)
+
+- Canonical store: `/config/secrets.yaml` on thomas (untracked). The root
+  wrappers are the build entry points, so the single root secrets.yaml covers
+  every included file — no per-directory copies or symlinks needed (validated).
+- API keys: `<device_name_snake_case>__encryption-key`, one per device. The
+  value is immutable once a device is flashed — regenerating breaks the HA
+  pairing.
+- WiFi is zone-based, chosen per device: `wifi_ssid` (IoT default),
+  `kitchen_wifi_*`, `garage_wifi_*`. WiFi and `api:` stay OUT of common base.
+- Shared: `ota_password`, `fallback_ap_password`. Exception: nspanel's OTA
+  password is its wifi password (upstream migration requirement).
+- All names are cataloged in `common/esphome/secrets.yaml.example`.
+
+## Pinning (reproducible builds)
+
+- Every remote `packages:` and `external_components:` source is pinned: a
+  release tag when upstream tags (`@26.6.0`, `v2026.7.1`), else a full
+  40-char commit SHA (short SHAs fail — ESPHome fetches the ref from GitHub).
+- Never track `dev`/`main`/`latest`. Updates = deliberate one-line PR bumps.
+- `refresh: 0s` only on our own actively-developed component repos.
+
+## Renames are breaking
+
+- Device `name:` is flashed identity (mDNS/OTA/HA pairing) — never rename.
+- Entity `name:` changes the HA unique_id → old entity goes unavailable, new
+  one appears. Batch such changes deliberately.
+
+## Validation before PR
+
+`esphome config <wrapper>.yaml` from repo root (via `uvx esphome`), with a
+dummy `secrets.yaml` at root built from `common/esphome/secrets.yaml.example`
+(API keys must be valid base64: `openssl rand -base64 32`).
