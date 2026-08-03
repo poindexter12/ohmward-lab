@@ -13,8 +13,8 @@ node_modules/
 *.backup
 *.bak
 
-# ESPHome build outputs
-/.esphome/
+# ESPHome build outputs (any level — repo root on thomas, project dirs locally)
+.esphome/
 *.log
 
 # Secrets
