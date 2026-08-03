@@ -1,35 +1,18 @@
-# Garage door fingerprint scanner (Grow R50x-style sensor on UART).
-# Scan/enroll events fire homeassistant.event hooks; enrollment is driven from
-# HA via the api services block at the bottom.
-
-substitutions:
-  devicename: garage-door-fingerprint
-  friendly_name: Fingerprint
-  device_description: Garage Door Fingerprint Scanner
-
-# Base / wifi zone / diagnostics packages are composed by the root wrapper
-# (garage-door-fingerprint.yaml at repo root) — device-specific config only.
-esphome:
-  name: $devicename
-  friendly_name: $friendly_name
-  comment: ${device_description}
+# Shared fingerprint scanner configuration (Grow R50x-style sensor on UART).
+# Provides the full firmware: UART, fingerprint_grow with aura-LED feedback,
+# HA events, sensors, and HA-driven enrollment services.
+# Unit files only need: substitutions (incl. event_prefix), esphome, api
+# (per-device key), wifi net details, and this file same-dir:
+#   fingerprint: !include fingerprint.yaml
+#
+# HA events fire as esphome.${event_prefix}_finger_scan_matched / _unmatched /
+# _invalid / _misplaced and esphome.${event_prefix}_enrollment_scan / _done /
+# _failed.
 
 esp32:
   board: esp32dev
   framework:
     type: arduino
-
-logger:
-  level: DEBUG
-
-# Zone creds come from the garage wifi_zone package; local net details only.
-wifi:
-  domain: .iot
-
-  manual_ip:
-    static_ip: 192.168.30.153
-    subnet: 255.255.255.0
-    gateway: 192.168.30.1
 
 sensor:
   - platform: fingerprint_grow
@@ -56,7 +39,7 @@ binary_sensor:
     id: fingerprint_identified
     name: "Fingerprint Identified"
 
-# Not using this one yet, I think can be hooked up to garage door controller.
+# Spare relay/actuator output (e.g. door controller), unused by default.
 switch:
   - platform: gpio
     pin: GPIO19
@@ -76,7 +59,7 @@ fingerprint_grow:
         color: YELLOW
         count: 2
     - homeassistant.event:
-        event: esphome.garage_door_finger_scan_invalid
+        event: esphome.${event_prefix}_finger_scan_invalid
   on_finger_scan_matched:
     - fingerprint_grow.aura_led_control:
         state: FLASHING
@@ -84,7 +67,7 @@ fingerprint_grow:
         color: GREEN
         count: 2
     - homeassistant.event:
-        event: esphome.garage_door_finger_scan_matched
+        event: esphome.${event_prefix}_finger_scan_matched
         data:
           finger_id: !lambda 'return finger_id;'
           confidence: !lambda 'return confidence;'
@@ -95,7 +78,7 @@ fingerprint_grow:
         color: RED
         count: 2
     - homeassistant.event:
-        event: esphome.garage_door_finger_scan_unmatched
+        event: esphome.${event_prefix}_finger_scan_unmatched
   on_finger_scan_misplaced:
     - fingerprint_grow.aura_led_control:
         state: FLASHING
@@ -103,7 +86,7 @@ fingerprint_grow:
         color: PURPLE
         count: 2
     - homeassistant.event:
-        event: esphome.garage_door_finger_scan_misplaced
+        event: esphome.${event_prefix}_finger_scan_misplaced
   on_enrollment_scan:
     - fingerprint_grow.aura_led_control:
         state: FLASHING
@@ -116,7 +99,7 @@ fingerprint_grow:
         color: PURPLE
         count: 0
     - homeassistant.event:
-        event: esphome.test_node_enrollment_scan
+        event: esphome.${event_prefix}_enrollment_scan
         data:
           finger_id: !lambda 'return finger_id;'
           scan_num: !lambda 'return scan_num;'
@@ -127,7 +110,7 @@ fingerprint_grow:
         color: GREEN
         count: 4
     - homeassistant.event:
-        event: esphome.garage_door_enrollment_done
+        event: esphome.${event_prefix}_enrollment_done
         data:
           finger_id: !lambda 'return finger_id;'
   on_enrollment_failed:
@@ -137,13 +120,13 @@ fingerprint_grow:
         color: RED
         count: 4
     - homeassistant.event:
-        event: esphome.garage_door_enrollment_failed
+        event: esphome.${event_prefix}_enrollment_failed
         data:
           finger_id: !lambda 'return finger_id;'
 
+# HA-driven enrollment/management; the per-device api encryption key lives in
+# the unit file (dict merge keeps both).
 api:
-  encryption:
-    key: !secret garage_door_fingerprint__encryption-key
   services:
   - service: enroll
     variables:

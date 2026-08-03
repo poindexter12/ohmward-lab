@@ -20,7 +20,7 @@ enclosure files.
 - `home-assistant-voice` – off-the-shelf Home Assistant Voice PE units, built through the same GitOps flow
 - `emporia-vue-3` – whole-panel energy monitor (16 CT clamps) with derived grid/solar/house sensors
 - `jura-e6` – Jura E6 coffee machine bridge over the service UART
-- `garage-door-fingerprint` – ESP32 + Grow fingerprint reader firing HA events
+- `fingerprint` – ESP32 + Grow fingerprint reader family firing HA events (garage door unit)
 - `nspanel` – Sonoff NSPanel via NSPanel-Easy (upstream-package overlay)
 - `hat-display` – HAT OS marquee displays (ESP32 + ILI9341), multi-unit family
 
