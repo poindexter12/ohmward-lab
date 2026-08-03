@@ -19,7 +19,8 @@ validation via `uvx esphome`.
    - `substitutions:` first (name, friendly_name, tunables)
    - `packages:` with pinned refs (tag if upstream tags, else FULL 40-char SHA)
    - `api: encryption: key: !secret <device_snake>__encryption-key`
-   - wifi zone secrets per location (wifi_ssid | kitchen_wifi_* | garage_wifi_*)
+   - wifi comes from base; non-default zone = override ssid/password only
+     (kitchen_wifi_* | garage_wifi_*) in the device's wifi: block
 3. `.gitignore` in that dir: `/.esphome/` and `/secrets.yaml`. Short README.md
    in the project root.
 4. Root wrapper `/<device-name>.yaml` (copy an existing one; single packages
