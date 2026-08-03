@@ -14,16 +14,13 @@ esp32:
   framework:
     type: arduino
 
+# Kitchen wifi zone — ssid/password override common base; fallback AP inherited.
 wifi:
   ssid: !secret kitchen_wifi_ssid
   password: !secret kitchen_wifi_password
   domain: .iot
   power_save_mode: none
   fast_connect: true
-
-  ap:
-    ssid: "${friendly_name} AP"
-    password: !secret fallback_ap_password
 
 web_server:
   port: 80

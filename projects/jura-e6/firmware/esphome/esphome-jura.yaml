@@ -20,10 +20,13 @@ esp8266:
   board: d1_mini
 
 external_components:
-  # Our fork of tiaanv/jura (no upstream tags); pinned to a main commit.
-  - source: github://poindexter12/jura@bcf7c68e7d8ebb55a070321045c737b52d51a016
+  # Our fork of tiaanv/jura, tracking main while we iterate on it
+  # (refresh: 0s bypasses ESPHome's 1-day git cache so pushes build immediately).
+  - source: github://poindexter12/jura@main
+    refresh: 0s
     components: [jura]
 
+# Kitchen wifi zone — ssid/password override common base; fallback AP inherited.
 wifi:
   ssid: !secret kitchen_wifi_ssid
   password: !secret kitchen_wifi_password
@@ -33,10 +36,6 @@ wifi:
     static_ip: 192.168.30.137
     subnet: 255.255.255.0
     gateway: 192.168.30.1
-
-  ap:
-    ssid: "${friendly_name} AP"
-    password: !secret fallback_ap_password
 
 logger:
   level: ERROR

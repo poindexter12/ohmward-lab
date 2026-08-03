@@ -24,6 +24,7 @@ esp32:
 logger:
   level: DEBUG
 
+# Garage wifi zone — ssid/password override common base; fallback AP inherited.
 wifi:
   ssid: !secret garage_wifi_ssid
   password: !secret garage_wifi_password
@@ -33,10 +34,6 @@ wifi:
     static_ip: 192.168.30.153
     subnet: 255.255.255.0
     gateway: 192.168.30.1
-
-  ap:
-    ssid: "${friendly_name} AP"
-    password: !secret fallback_ap_password
 
 sensor:
   - platform: fingerprint_grow

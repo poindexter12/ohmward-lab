@@ -1,13 +1,24 @@
 # Universal base configuration shared across all devices.
-# Provides: logger, OTA updates, and captive portal fallback.
-# WiFi and API are zone/device-specific — configure those in your device file
-# or a family package (e.g. projects/hat-display/firmware/esphome/hat-display.yaml).
+# Provides: logger, WiFi (default IoT network + fallback AP), OTA updates,
+# and captive portal fallback. API stays device-specific (per-device key).
 #
 # Consume from a device yaml (paths are relative to the including file):
 #   packages:
 #     base: !include ../../../../common/esphome/base.yaml
+#
+# Overrides: the including file wins per-key. A device on another wifi zone
+# sets just ssid/password in its own wifi: block (kitchen_wifi_*,
+# garage_wifi_*) and still inherits the fallback AP from here.
+# Requires substitution: friendly_name (for the AP ssid).
 
 logger:
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "${friendly_name} AP"
+    password: !secret fallback_ap_password
 
 ota:
   - platform: esphome
