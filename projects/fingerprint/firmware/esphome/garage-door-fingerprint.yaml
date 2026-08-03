@@ -1,0 +1,32 @@
+# Fingerprint unit: garage door. Generic firmware comes from fingerprint.yaml
+# (same dir); base/zone/diagnostics are composed by the root wrapper.
+
+substitutions:
+  devicename: garage-door-fingerprint
+  friendly_name: Fingerprint
+  device_description: Garage Door Fingerprint Scanner
+  event_prefix: garage_door   # HA events: esphome.garage_door_finger_scan_* etc.
+
+esphome:
+  name: $devicename
+  friendly_name: $friendly_name
+  comment: ${device_description}
+
+packages:
+  fingerprint: !include fingerprint.yaml
+
+logger:
+  level: DEBUG
+
+# Zone creds come from the garage wifi_zone package; local net details only.
+wifi:
+  domain: .iot
+
+  manual_ip:
+    static_ip: 192.168.30.153
+    subnet: 255.255.255.0
+    gateway: 192.168.30.1
+
+api:
+  encryption:
+    key: !secret garage_door_fingerprint__encryption-key

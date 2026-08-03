@@ -1,9 +1,9 @@
 # Deployment manifest for the ESPHome dashboard on thomas (/config = this repo;
 # the dashboard only lists top-level yamls). Composes the shared packages with
 # the device config — all paths relative to this file at repo root.
-# Device config lives at: projects/garage-door-fingerprint/firmware/esphome/garage-door-fingerprint.yaml
+# Device config lives at: projects/fingerprint/firmware/esphome/garage-door-fingerprint.yaml
 packages:
   base: !include common/esphome/base.yaml
   wifi_zone: !include common/esphome/wifi/garage.yaml
   diagnostics: !include common/esphome/diagnostics.yaml
-  garage_door_fingerprint: !include projects/garage-door-fingerprint/firmware/esphome/garage-door-fingerprint.yaml
+  garage_door_fingerprint: !include projects/fingerprint/firmware/esphome/garage-door-fingerprint.yaml
