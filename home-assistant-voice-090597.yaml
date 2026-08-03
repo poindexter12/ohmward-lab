@@ -1,17 +1,15 @@
 # Instance: Home Assistant Voice PE "Max". Generic build lives in the project;
 # this file is the deployment manifest + instance config (identity, key, wifi).
+# ORDER MATTERS: packages listed later win merges — base and the zone must
+# come AFTER the generic build so identity/creds beat upstream's defaults.
 substitutions:
   name: home-assistant-voice-090597
   friendly_name: "Home Assistant Voice - Max"
 
 packages:
-  wifi_zone: !include common/esphome/wifi/default.yaml
   voice_pe: !include projects/home-assistant-voice/firmware/esphome/home-assistant-voice.yaml
-
-esphome:
-  name: ${name}
-  name_add_mac_suffix: false   # upstream sets true; flashed identity has no suffix
-  friendly_name: ${friendly_name}
+  base: !include common/esphome/base.yaml
+  wifi_zone: !include common/esphome/wifi/garage.yaml
 
 api:
   encryption:
