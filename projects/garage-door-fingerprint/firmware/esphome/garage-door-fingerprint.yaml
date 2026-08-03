@@ -1,0 +1,190 @@
+# Garage door fingerprint scanner (Grow R50x-style sensor on UART).
+# Scan/enroll events fire homeassistant.event hooks; enrollment is driven from
+# HA via the api services block at the bottom.
+
+substitutions:
+  devicename: garage-door-fingerprint
+  friendly_name: Fingerprint
+  device_description: Garage Door Fingerprint Scanner
+
+packages:
+  base: !include ../../../../common/esphome/base.yaml
+  diagnostics: !include ../../../../common/esphome/diagnostics.yaml
+
+esphome:
+  name: $devicename
+  friendly_name: $friendly_name
+  comment: ${device_description}
+
+esp32:
+  board: esp32dev
+  framework:
+    type: arduino
+
+logger:
+  level: DEBUG
+
+wifi:
+  ssid: !secret garage_wifi_ssid
+  password: !secret garage_wifi_password
+  domain: .iot
+
+  manual_ip:
+    static_ip: 192.168.30.153
+    subnet: 255.255.255.0
+    gateway: 192.168.30.1
+
+  ap:
+    ssid: "${friendly_name} AP"
+    password: !secret fallback_ap_password
+
+sensor:
+  - platform: fingerprint_grow
+    fingerprint_count:
+      name: "Fingerprint Count"
+    last_finger_id:
+      name: "Last Finger ID"
+    last_confidence:
+      name: "Last Confidence"
+    status:
+      name: "Status"
+    capacity:
+      name: "Capacity"
+    security_level:
+      name: "Security Level"
+
+text_sensor:
+  - platform: template
+    id: fingerprint_state
+    name: "Fingerprint State"
+
+binary_sensor:
+  - platform: template
+    id: fingerprint_identified
+    name: "Fingerprint Identified"
+
+# Not using this one yet, I think can be hooked up to garage door controller.
+switch:
+  - platform: gpio
+    pin: GPIO19
+    id: gate
+
+uart:
+  rx_pin: GPIO17
+  tx_pin: GPIO16
+  baud_rate: 57600
+
+fingerprint_grow:
+  # sensing_pin: GPIO18
+  on_finger_scan_invalid:
+    - fingerprint_grow.aura_led_control:
+        state: FLASHING
+        speed: 25
+        color: YELLOW
+        count: 2
+    - homeassistant.event:
+        event: esphome.garage_door_finger_scan_invalid
+  on_finger_scan_matched:
+    - fingerprint_grow.aura_led_control:
+        state: FLASHING
+        speed: 100
+        color: GREEN
+        count: 2
+    - homeassistant.event:
+        event: esphome.garage_door_finger_scan_matched
+        data:
+          finger_id: !lambda 'return finger_id;'
+          confidence: !lambda 'return confidence;'
+  on_finger_scan_unmatched:
+    - fingerprint_grow.aura_led_control:
+        state: FLASHING
+        speed: 25
+        color: RED
+        count: 2
+    - homeassistant.event:
+        event: esphome.garage_door_finger_scan_unmatched
+  on_finger_scan_misplaced:
+    - fingerprint_grow.aura_led_control:
+        state: FLASHING
+        speed: 25
+        color: PURPLE
+        count: 2
+    - homeassistant.event:
+        event: esphome.garage_door_finger_scan_misplaced
+  on_enrollment_scan:
+    - fingerprint_grow.aura_led_control:
+        state: FLASHING
+        speed: 25
+        color: PURPLE
+        count: 2
+    - fingerprint_grow.aura_led_control:
+        state: ALWAYS_ON
+        speed: 0
+        color: PURPLE
+        count: 0
+    - homeassistant.event:
+        event: esphome.test_node_enrollment_scan
+        data:
+          finger_id: !lambda 'return finger_id;'
+          scan_num: !lambda 'return scan_num;'
+  on_enrollment_done:
+    - fingerprint_grow.aura_led_control:
+        state: FLASHING
+        speed: 100
+        color: GREEN
+        count: 4
+    - homeassistant.event:
+        event: esphome.garage_door_enrollment_done
+        data:
+          finger_id: !lambda 'return finger_id;'
+  on_enrollment_failed:
+    - fingerprint_grow.aura_led_control:
+        state: FLASHING
+        speed: 25
+        color: RED
+        count: 4
+    - homeassistant.event:
+        event: esphome.garage_door_enrollment_failed
+        data:
+          finger_id: !lambda 'return finger_id;'
+
+api:
+  encryption:
+    key: !secret garage_door_fingerprint__encryption-key
+  services:
+  - service: enroll
+    variables:
+      finger_id: int
+      num_scans: int
+    then:
+      - fingerprint_grow.enroll:
+          finger_id: !lambda 'return finger_id;'
+          num_scans: !lambda 'return num_scans;'
+  - service: cancel_enroll
+    then:
+      - fingerprint_grow.cancel_enroll:
+  - service: delete
+    variables:
+      finger_id: int
+    then:
+      - fingerprint_grow.delete:
+          finger_id: !lambda 'return finger_id;'
+  - service: delete_all
+    then:
+      - fingerprint_grow.delete_all:
+  - service: led_off
+    variables:
+      state: string
+    then:
+      - fingerprint_grow.aura_led_control:
+          state: FLASHING
+          speed: 25
+          color: WHITE
+          count: 4
+      - delay: 2s
+      - fingerprint_grow.aura_led_control:
+          state: ALWAYS_OFF
+          speed: 25
+          color: WHITE
+          count: 4
+      - fingerprint_grow.led_control: OFF

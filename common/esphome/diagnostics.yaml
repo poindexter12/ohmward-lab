@@ -1,0 +1,23 @@
+# Common diagnostic sensors useful on most devices.
+# Include with:
+#   packages:
+#     diagnostics: !include ../../../../common/esphome/diagnostics.yaml
+
+sensor:
+  - platform: wifi_signal
+    name: "WiFi Signal"
+    update_interval: 60s
+
+  - platform: uptime
+    name: "Uptime"
+
+text_sensor:
+  - platform: wifi_info
+    ip_address:
+      name: "IP Address"
+    ssid:
+      name: "Connected SSID"
+
+button:
+  - platform: restart
+    name: "Restart"

@@ -1,0 +1,55 @@
+# Sonoff NSPanel running NSPanel-Easy — upstream-package overlay device.
+# All panel behavior comes from the pinned upstream package; locally we set
+# identity, API key, and a few overrides. Bump the ref tag to update
+# (https://github.com/edwardtfn/NSPanel-Easy/releases).
+
+substitutions:
+  # Settings - Editable values
+  device_name: "nspanel"
+  friendly_name: "NSPanel"
+  wifi_ssid: !secret wifi_ssid
+  wifi_password: !secret wifi_password
+  # REQUIRED by the NSPanel-Easy migration OTA: the device's OTA password IS
+  # the wifi password. Do not "fix" this to ota_password.
+  ota_password: ${wifi_password}
+  language: en
+  boot_sound: false
+  temp_units: "°F"
+  # Add-on configuration (if needed)
+  ## Upload TFT
+  upload_tft_automatically: true
+  ## Climate add-on
+  # heater_relay: "1"  # Possible values: "1" or "2"
+
+# Customization area
+##### My customization - Start #####
+api:
+  encryption:
+    key: !secret nspanel__encryption-key
+
+wifi:
+  domain: .iot
+
+logger:
+  level: INFO
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+##### My customization - End #####
+
+# Core and optional configurations
+packages:
+  remote_package:
+    url: https://github.com/edwardtfn/NSPanel-Easy
+    # Pinned release tag (upstream's "latest" is a moving pointer).
+    ref: v2026.7.1
+    files:
+      - nspanel_esphome.yaml # Basic package
+      # Optional advanced and add-on configurations
+      # - esphome/nspanel_esphome_addon_climate_cool.yaml
+      # - esphome/nspanel_esphome_addon_climate_heat.yaml
+      # - esphome/nspanel_esphome_addon_climate_dual.yaml
+      # - esphome/nspanel_esphome_addon_cover.yaml
+      # - esphome/nspanel_esphome_addon_display_light.yaml
