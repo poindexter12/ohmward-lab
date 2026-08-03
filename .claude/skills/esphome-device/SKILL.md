@@ -19,13 +19,15 @@ validation via `uvx esphome`.
    - `substitutions:` first (name, friendly_name, tunables)
    - `packages:` with pinned refs (tag if upstream tags, else FULL 40-char SHA)
    - `api: encryption: key: !secret <device_snake>__encryption-key`
-   - wifi: include exactly ONE zone package (common/esphome/wifi/kitchen.yaml
-     | garage.yaml | main-bedroom.yaml) alongside base; device wifi: block
-     holds only domain/manual_ip/tuning
+   - wifi zone is picked in the ROOT WRAPPER (step 4), not here; the device
+     wifi: block holds only domain/manual_ip/tuning
 3. `.gitignore` in that dir: `/.esphome/` and `/secrets.yaml`. Short README.md
    in the project root.
-4. Root wrapper `/<device-name>.yaml` (copy an existing one; single packages
-   stanza pointing at the project yaml).
+4. Root wrapper `/<device-name>.yaml` (copy an existing one): a single
+   packages stanza composing base + ONE wifi zone (kitchen | garage |
+   main-bedroom) + diagnostics + the project yaml. Overlay devices (voice,
+   nspanel) compose only the project yaml. Device yamls never use `../`
+   includes — common includes belong in the wrapper.
 5. Add new secret NAMES to `common/esphome/secrets.yaml.example`; add
    VALUES to `/config/secrets.yaml` on thomas by hand (user does this — no SSH).
    New device: generate key `openssl rand -base64 32`. Existing/flashed device:

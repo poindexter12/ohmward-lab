@@ -2,14 +2,15 @@
 # Provides: logger, WiFi (default IoT network + fallback AP), OTA updates,
 # and captive portal fallback. API stays device-specific (per-device key).
 #
-# Consume from a device yaml (paths are relative to the including file):
+# Consumed by the ROOT WRAPPER yamls (paths relative to the entry config):
 #   packages:
-#     base: !include ../../../../common/esphome/base.yaml
-#
-# WiFi zone switcher: base provides ONLY the fallback AP. Every device must
-# also include exactly one zone package (kitchen | garage | main-bedroom):
-#   wifi_zone: !include ../../../../common/esphome/wifi/<zone>.yaml
-# Forgetting the zone still validates (AP-only) but the device won't join wifi.
+#     base: !include common/esphome/base.yaml
+#     wifi_zone: !include common/esphome/wifi/<kitchen|garage|main-bedroom>.yaml
+#     diagnostics: !include common/esphome/diagnostics.yaml
+#     <device>: !include projects/<p>/firmware/esphome/<device>.yaml
+# WiFi zone switcher: base provides ONLY the fallback AP; every wrapper must
+# include exactly one zone. Forgetting it still validates (AP-only) but the
+# device won't join wifi.
 # Requires substitution: friendly_name (for the AP ssid).
 
 logger:

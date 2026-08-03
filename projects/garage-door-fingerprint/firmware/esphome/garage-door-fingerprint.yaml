@@ -7,11 +7,8 @@ substitutions:
   friendly_name: Fingerprint
   device_description: Garage Door Fingerprint Scanner
 
-packages:
-  base: !include ../../../../common/esphome/base.yaml
-  wifi_zone: !include ../../../../common/esphome/wifi/garage.yaml
-  diagnostics: !include ../../../../common/esphome/diagnostics.yaml
-
+# Base / wifi zone / diagnostics packages are composed by the root wrapper
+# (garage-door-fingerprint.yaml at repo root) — device-specific config only.
 esphome:
   name: $devicename
   friendly_name: $friendly_name

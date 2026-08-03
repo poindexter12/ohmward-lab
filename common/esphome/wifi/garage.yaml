@@ -1,5 +1,5 @@
-# WiFi zone: garage. Pick exactly ONE zone package per device:
-#   wifi_zone: !include ../../../../common/esphome/wifi/garage.yaml
+# WiFi zone: garage. Root wrappers pick exactly ONE zone package:
+#   wifi_zone: !include common/esphome/wifi/garage.yaml
 wifi:
   ssid: !secret garage_wifi_ssid
   password: !secret garage_wifi_password

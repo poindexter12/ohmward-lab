@@ -35,11 +35,8 @@ substitutions:
   ac: "AC"
   xtra: "Balance"
 
-packages:
-  base: !include ../../../../common/esphome/base.yaml
-  wifi_zone: !include ../../../../common/esphome/wifi/main-bedroom.yaml
-  diagnostics: !include ../../../../common/esphome/diagnostics.yaml
-
+# Base / wifi zone / diagnostics packages are composed by the root wrapper
+# (emporia-vue-3.yaml at repo root) — this file is device-specific config only.
 esphome:
   name: emporia-vue-3
   friendly_name: "${friendly_name}"
