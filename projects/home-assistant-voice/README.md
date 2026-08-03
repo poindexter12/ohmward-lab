@@ -9,7 +9,7 @@ units build through the same GitOps flow as everything else (see
 
 | Device name | Friendly name | Config |
 |-------------|---------------|--------|
-| `home-assistant-voice-090597` | Home Assistant Voice - Max | `firmware/esphome/home-assistant-voice-090597.yaml` |
+| `home-assistant-voice-090597` | Home Assistant Voice - Max | root `/home-assistant-voice-090597.yaml` (instance) |
 
 Each unit's config is a thin overlay on the upstream firmware package, pinned
 to a release tag. All voice/audio behavior comes from upstream; locally we set

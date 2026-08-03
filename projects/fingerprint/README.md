@@ -8,8 +8,8 @@ is a thin overlay (name, API key, wifi net details, `event_prefix` for its
 
 | Device name | Location | Config |
 |-------------|----------|--------|
-| `garage-door-fingerprint` | Garage door | `firmware/esphome/garage-door-fingerprint.yaml` |
+| `garage-door-fingerprint` | Garage door | root `/garage-door-fingerprint.yaml` (instance) |
 
-Adding a unit: copy a unit yaml, change `devicename`/`friendly_name`/
-`event_prefix`/key secret, add a root wrapper picking its wifi zone, add the
-`<device>__encryption-key` secret on thomas.
+Adding a unit: copy the root instance yaml, change `name`/`friendly_name`/
+`event_prefix`/key secret and wifi zone, add the `<device>__encryption-key`
+secret on thomas.

@@ -2,14 +2,14 @@
 # Buttons drive Jura service-protocol commands (AN:/FA: codes) via cmd2jura().
 
 substitutions:
-  devicename: esphome-jura
+  name: esphome-jura
   friendly_name: Jura E6
   device_description: Jura E6 Coffee Machine in Kitchen
 
 # Base / wifi zone / diagnostics packages are composed by the root wrapper
 # (esphome-jura.yaml at repo root) — this file is device-specific config only.
+# name/friendly_name come from base.yaml (${name}); local extras only.
 esphome:
-  name: $devicename
   comment: ${device_description}
   platformio_options:
     upload_speed: 115200

@@ -11,7 +11,12 @@
 # WiFi zone switcher: base provides ONLY the fallback AP; every wrapper must
 # include exactly one zone. Forgetting it still validates (AP-only) but the
 # device won't join wifi.
-# Requires substitution: friendly_name (for the AP ssid).
+# Requires substitutions: name, friendly_name (device identity + AP ssid).
+
+esphome:
+  name: ${name}
+  name_add_mac_suffix: false   # explicit: device name IS the flashed identity
+  friendly_name: ${friendly_name}
 
 logger:
 

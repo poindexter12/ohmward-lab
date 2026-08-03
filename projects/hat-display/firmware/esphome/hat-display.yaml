@@ -1,9 +1,8 @@
 # Shared hat display configuration — HAT OS v1.0.
 # Provides the full marquee display firmware: SPI, backlight, color globals,
 # marquee/footer lights, fonts, hat_message, display lambda, and wifi tuning.
-# Base / wifi zone (kitchen) / diagnostics are composed by each unit's root
-# wrapper. Unit files only need: substitutions, esphome, api (per-device key),
-# and this file same-dir:  hat_display: !include hat-display.yaml
+# Instances live at repo root (e.g. /hat-primary-left.yaml) and carry
+# substitutions, api key, and the base/zone/diagnostics composition.
 
 esp32:
   board: esp32dev

@@ -16,6 +16,7 @@
 # oven sum sensor.
 
 substitutions:
+  name: emporia-vue-3
   friendly_name: "emporia-vue-3"
   leg_1: "Phase A"
   leg_2: "Phase B"
@@ -35,12 +36,7 @@ substitutions:
   ac: "AC"
   xtra: "Balance"
 
-# Base / wifi zone / diagnostics packages are composed by the root wrapper
-# (emporia-vue-3.yaml at repo root) — this file is device-specific config only.
-esphome:
-  name: emporia-vue-3
-  friendly_name: "${friendly_name}"
-
+# Composed by the root wrapper; esphome identity comes from base.yaml.
 esp32:
   board: esp32dev
   framework:
