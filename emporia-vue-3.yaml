@@ -4,6 +4,14 @@
 # Device config lives at: projects/emporia-vue-3/firmware/esphome/emporia-vue-3.yaml
 packages:
   base: !include common/esphome/base.yaml
-  wifi_zone: !include common/esphome/wifi/default.yaml
   diagnostics: !include common/esphome/diagnostics.yaml
   emporia_vue_3: !include projects/emporia-vue-3/firmware/esphome/emporia-vue-3.yaml
+
+# Manual wifi (no zone file): this device predates the named zones; switch to
+# a zone include (kitchen|garage|main) once its physical AP is confirmed.
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "${friendly_name} AP"
+    password: !secret fallback_ap_password

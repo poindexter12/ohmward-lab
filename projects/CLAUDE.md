@@ -40,11 +40,11 @@ config in here follows.
   value is immutable once a device is flashed — regenerating breaks the HA
   pairing.
 - WiFi zone switcher: base carries NO wifi. Every instance includes exactly
-  ONE zone package from `common/esphome/wifi/` (`default` | `kitchen` |
-  `garage` | `main`), which carries the creds AND the fallback AP. `default`
-  is the primary IoT network and keeps the plain `wifi_ssid`/`wifi_password`
-  secret names (nspanel references those directly); `main` is a separate AP
-  (`main_wifi_*`), included only when a device lives on it. Device-local
+  ONE zone package from `common/esphome/wifi/` — the three named IoT
+  endpoints: `kitchen` | `garage` | `main` — which carries the creds AND the
+  fallback AP. A device not yet mapped to a zone writes its `wifi:` manually
+  in the instance file instead (see emporia). Plain `wifi_ssid`/`wifi_password`
+  secrets remain for manual use and nspanel. Device-local
   `wifi:` blocks hold only net details (domain, manual_ip, tuning) — the
   includer wins per-key. `api:` stays OUT of base (per-device key).
 - Shared: `ota_password`, `fallback_ap_password`. Exception: nspanel's OTA

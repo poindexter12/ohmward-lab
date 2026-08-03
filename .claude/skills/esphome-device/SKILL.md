@@ -23,7 +23,7 @@ validation via `uvx esphome`.
    in the project root.
 4. Root INSTANCE `/<device-name>.yaml` (copy an existing one): substitutions
    (name, friendly_name, per-unit tunables like event_prefix), a packages
-   stanza composing base + ONE wifi zone (default | kitchen | garage | main) +
+   stanza composing base + ONE wifi zone (kitchen | garage | main; or manual wifi: block if unmapped) +
    diagnostics + the generic build (overlay devices: zone + generic build
    only, no base), `api: encryption: key: !secret <device_snake>__encryption-key`,
    and any instance overrides (esphome comment, logger level, wifi manual_ip).
