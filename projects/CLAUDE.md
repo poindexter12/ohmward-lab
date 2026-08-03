@@ -17,14 +17,15 @@ config in here follows.
 
 ## Layout
 
-- Device config: `projects/<project>/firmware/esphome/<device-name>.yaml`.
-  Multi-unit families (hat-display, home-assistant-voice) share one project;
-  the shared family package sits next to the unit yamls and is included
-  same-dir (`!include hat-display.yaml`).
-- Root wrapper `/<device-name>.yaml` is the deployment manifest AND build
-  entry point: one `packages:` stanza composing base + ONE wifi zone +
-  diagnostics + the device yaml (overlay devices compose just the device
-  yaml). No literal config in wrappers beyond that stanza.
+- Generic build: `projects/<project>/firmware/esphome/<project>.yaml` — the
+  device-family firmware, instance-agnostic (uses `${name}`/`${friendly_name}`
+  and other substitutions; no api key, no wifi creds, no identity values).
+- Instance: root `/<device-name>.yaml` — deployment manifest AND build entry
+  point. Carries substitutions (identity + per-unit tunables), the `packages:`
+  composition (base + ONE wifi zone + diagnostics + the generic build; overlay
+  devices compose zone + generic build only), api encryption key, and
+  instance-specific overrides (esphome comment, logger level, manual_ip).
+  Generic = in the project. Instance = at the top level. Always.
 - All common includes live in the wrappers, where paths are plain
   `common/esphome/...` / `projects/...` relative to the entry config. Device
   yamls never path-climb (`../../..` is banned); the only include they may

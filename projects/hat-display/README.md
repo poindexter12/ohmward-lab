@@ -7,8 +7,8 @@ is a ~14-line overlay (name + API key).
 
 | Device name | Config |
 |-------------|--------|
-| `hat-primary-left` | `firmware/esphome/hat-primary-left.yaml` |
-| `hat-secondary-right` | `firmware/esphome/hat-secondary-right.yaml` |
+| `hat-primary-left` | root `/hat-primary-left.yaml` (instance) |
+| `hat-secondary-right` | root `/hat-secondary-right.yaml` (instance) |
 
-Adding a unit: copy a unit yaml, change `name`/`friendly_name`/key secret, add
-a root wrapper, add the `<name>__encryption-key` secret on thomas.
+Adding a unit: copy a root instance yaml, change `name`/`friendly_name`/key
+secret, add the `<name>__encryption-key` secret on thomas.

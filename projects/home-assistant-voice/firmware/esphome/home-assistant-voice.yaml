@@ -1,0 +1,17 @@
+# Home Assistant Voice PE — generic build (Nabu Casa, ESP32-S3).
+# Instances live at repo root (e.g. /home-assistant-voice-090597.yaml) and
+# carry substitutions, esphome overrides, api key, and wifi zone.
+# Bump the tag to update (https://github.com/esphome/home-assistant-voice-pe/releases).
+
+packages:
+  nabu_casa_voice_pe: "github://esphome/home-assistant-voice-pe/home-assistant-voice.yaml@26.6.0"
+
+# Upstream's release yaml lets the voice_kit component float on their dev
+# branch; this override pins it to the same tag as everything else (a source
+# closer to the main config wins the component lookup).
+external_components:
+  - source:
+      type: git
+      url: https://github.com/esphome/home-assistant-voice-pe
+      ref: 26.6.0
+    components: [voice_kit]

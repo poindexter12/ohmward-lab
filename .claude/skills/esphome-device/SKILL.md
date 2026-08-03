@@ -15,19 +15,20 @@ validation via `uvx esphome`.
    `common/esphome/base.yaml` + `diagnostics.yaml`) or upstream-package overlay
    (vendor package + thin overlay, NO common base). New unit of an existing
    family (hat, voice): copy a sibling unit yaml instead.
-2. Create `projects/<project>/firmware/esphome/<device-name>.yaml`:
-   - `substitutions:` first (name, friendly_name, tunables)
-   - `packages:` with pinned refs (tag if upstream tags, else FULL 40-char SHA)
-   - `api: encryption: key: !secret <device_snake>__encryption-key`
-   - wifi zone is picked in the ROOT WRAPPER (step 4), not here; the device
-     wifi: block holds only domain/manual_ip/tuning
+2. Create/extend the GENERIC build `projects/<project>/firmware/esphome/<project>.yaml`:
+   instance-agnostic firmware only (uses ${name}/${friendly_name}); pinned
+   upstream refs (tag if upstream tags, else FULL 40-char SHA); NO api key,
+   NO wifi creds, NO identity values. esphome identity comes from base.yaml.
 3. `.gitignore` in that dir: `/.esphome/` and `/secrets.yaml`. Short README.md
    in the project root.
-4. Root wrapper `/<device-name>.yaml` (copy an existing one): a single
-   packages stanza composing base + ONE wifi zone (default | kitchen |
-   garage | main) + diagnostics + the project yaml. Overlay devices (voice,
-   nspanel) compose only the project yaml. Device yamls never use `../`
-   includes — common includes belong in the wrapper.
+4. Root INSTANCE `/<device-name>.yaml` (copy an existing one): substitutions
+   (name, friendly_name, per-unit tunables like event_prefix), a packages
+   stanza composing base + ONE wifi zone (default | kitchen | garage | main) +
+   diagnostics + the generic build (overlay devices: zone + generic build
+   only, no base), `api: encryption: key: !secret <device_snake>__encryption-key`,
+   and any instance overrides (esphome comment, logger level, wifi manual_ip).
+   Device yamls never use `../` includes — common includes belong in the
+   instance file.
 5. Add new secret NAMES to `common/esphome/secrets.yaml.example`; add
    VALUES to `/config/secrets.yaml` on thomas by hand (user does this — no SSH).
    New device: generate key `openssl rand -base64 32`. Existing/flashed device:

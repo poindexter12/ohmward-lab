@@ -1,6 +1,18 @@
-# Thin deploy wrapper for the ESPHome dashboard on thomas, where the config
-# root (/config) is a checkout of this repo and the dashboard only lists
-# top-level yamls. The real config lives with the project — edit THAT file:
-#   projects/home-assistant-voice/firmware/esphome/home-assistant-voice-090597.yaml
+# Instance: Home Assistant Voice PE "Max". Generic build lives in the project;
+# this file is the deployment manifest + instance config (identity, key, wifi).
+substitutions:
+  name: home-assistant-voice-090597
+  friendly_name: "Home Assistant Voice - Max"
+
 packages:
-  home_assistant_voice_max: !include projects/home-assistant-voice/firmware/esphome/home-assistant-voice-090597.yaml
+  wifi_zone: !include common/esphome/wifi/default.yaml
+  voice_pe: !include projects/home-assistant-voice/firmware/esphome/home-assistant-voice.yaml
+
+esphome:
+  name: ${name}
+  name_add_mac_suffix: false   # upstream sets true; flashed identity has no suffix
+  friendly_name: ${friendly_name}
+
+api:
+  encryption:
+    key: !secret home_assistant_voice_max__encryption-key

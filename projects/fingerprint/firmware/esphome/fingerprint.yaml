@@ -1,9 +1,8 @@
 # Shared fingerprint scanner configuration (Grow R50x-style sensor on UART).
 # Provides the full firmware: UART, fingerprint_grow with aura-LED feedback,
 # HA events, sensors, and HA-driven enrollment services.
-# Unit files only need: substitutions (incl. event_prefix), esphome, api
-# (per-device key), wifi net details, and this file same-dir:
-#   fingerprint: !include fingerprint.yaml
+# Instances live at repo root (e.g. /garage-door-fingerprint.yaml) and carry
+# substitutions (incl. event_prefix), api key, wifi zone + net details.
 #
 # HA events fire as esphome.${event_prefix}_finger_scan_matched / _unmatched /
 # _invalid / _misplaced and esphome.${event_prefix}_enrollment_scan / _done /
