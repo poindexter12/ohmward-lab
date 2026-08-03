@@ -1,0 +1,5 @@
+# WiFi zone: kitchen. Pick exactly ONE zone package per device:
+#   wifi_zone: !include ../../../../common/esphome/wifi/kitchen.yaml
+wifi:
+  ssid: !secret kitchen_wifi_ssid
+  password: !secret kitchen_wifi_password

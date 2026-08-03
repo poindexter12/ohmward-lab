@@ -19,8 +19,9 @@ validation via `uvx esphome`.
    - `substitutions:` first (name, friendly_name, tunables)
    - `packages:` with pinned refs (tag if upstream tags, else FULL 40-char SHA)
    - `api: encryption: key: !secret <device_snake>__encryption-key`
-   - wifi comes from base; non-default zone = override ssid/password only
-     (kitchen_wifi_* | garage_wifi_*) in the device's wifi: block
+   - wifi: include exactly ONE zone package (common/esphome/wifi/kitchen.yaml
+     | garage.yaml | main-bedroom.yaml) alongside base; device wifi: block
+     holds only domain/manual_ip/tuning
 3. `.gitignore` in that dir: `/.esphome/` and `/secrets.yaml`. Short README.md
    in the project root.
 4. Root wrapper `/<device-name>.yaml` (copy an existing one; single packages

@@ -8,6 +8,7 @@ substitutions:
 
 packages:
   base: !include ../../../../common/esphome/base.yaml
+  wifi_zone: !include ../../../../common/esphome/wifi/kitchen.yaml
   diagnostics: !include ../../../../common/esphome/diagnostics.yaml
 
 esphome:
@@ -26,10 +27,8 @@ external_components:
     refresh: 0s
     components: [jura]
 
-# Kitchen wifi zone — ssid/password override common base; fallback AP inherited.
+# Zone creds come from the kitchen wifi_zone package; local net details only.
 wifi:
-  ssid: !secret kitchen_wifi_ssid
-  password: !secret kitchen_wifi_password
   domain: .iot
 
   manual_ip:
