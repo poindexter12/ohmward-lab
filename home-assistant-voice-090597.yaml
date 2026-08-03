@@ -1,0 +1,6 @@
+# Thin deploy wrapper for the ESPHome dashboard on thomas, where the config
+# root (/config) is a checkout of this repo and the dashboard only lists
+# top-level yamls. The real config lives with the project — edit THAT file:
+#   projects/home-assistant-voice/firmware/esphome/home-assistant-voice-090597.yaml
+packages:
+  home_assistant_voice_max: !include projects/home-assistant-voice/firmware/esphome/home-assistant-voice-090597.yaml

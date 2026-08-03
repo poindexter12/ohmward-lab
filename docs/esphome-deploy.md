@@ -34,7 +34,11 @@ as root on thomas. It backs up the old config dir first.
   checkout and `git pull --ff-only` fails loudly until the edit is reverted
   (`git -C /config checkout -- <file>` inside the container). Edit via PR.
 - Adding a device = add its project yaml under `projects/<name>/firmware/esphome/`
-  plus a one-stanza wrapper yaml at repo root.
+  plus a one-stanza wrapper yaml at repo root. Any new `!secret` values go in
+  `/config/secrets.yaml` on thomas by hand (it's untracked); the per-project
+  `secrets.yaml` symlink is re-ensured automatically by `pull.sh` on every sync.
+- Pin `github://` package sources to a release tag (`...yaml@26.6.0`) — an
+  unpinned source silently tracks the upstream `dev` branch.
 - The `powerpack_ble` component is fetched by the yaml's `external_components`
   git source from this repo's `main` — merge component changes before expecting
   a server build to pick them up, and keep `refresh: 0s` on the source or
