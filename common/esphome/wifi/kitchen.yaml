@@ -3,3 +3,6 @@
 wifi:
   ssid: !secret kitchen_wifi_ssid
   password: !secret kitchen_wifi_password
+  ap:
+    ssid: "${friendly_name} AP"
+    password: !secret fallback_ap_password
