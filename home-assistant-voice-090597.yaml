@@ -8,8 +8,8 @@ substitutions:
 
 packages:
   voice_pe: !include projects/home-assistant-voice/firmware/esphome/home-assistant-voice.yaml
-  base: !include common/esphome/base.yaml
-  wifi_zone: !include common/esphome/wifi/garage.yaml
+  base: !include common/base.yaml
+  wifi_zone: !include common/wifi/garage.yaml
 
 api:
   encryption:

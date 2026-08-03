@@ -5,9 +5,9 @@ substitutions:
   friendly_name: Hat Secondary Right
 
 packages:
-  base: !include common/esphome/base.yaml
-  wifi_zone: !include common/esphome/wifi/kitchen.yaml
-  diagnostics: !include common/esphome/diagnostics.yaml
+  base: !include common/base.yaml
+  wifi_zone: !include common/wifi/kitchen.yaml
+  diagnostics: !include common/diagnostics.yaml
   hat_display: !include projects/hat-display/firmware/esphome/hat-display.yaml
 
 api:

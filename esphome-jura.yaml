@@ -3,7 +3,7 @@
 # the device config — all paths relative to this file at repo root.
 # Device config lives at: projects/jura-e6/firmware/esphome/esphome-jura.yaml
 packages:
-  base: !include common/esphome/base.yaml
-  wifi_zone: !include common/esphome/wifi/kitchen.yaml
-  diagnostics: !include common/esphome/diagnostics.yaml
+  base: !include common/base.yaml
+  wifi_zone: !include common/wifi/kitchen.yaml
+  diagnostics: !include common/diagnostics.yaml
   jura_e6: !include projects/jura-e6/firmware/esphome/esphome-jura.yaml

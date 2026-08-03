@@ -25,7 +25,7 @@ enclosure files.
 - `hat-display` – HAT OS marquee displays (ESP32 + ILI9341), multi-unit family
 
 ESPHome conventions live in `projects/CLAUDE.md`; shared config packages in
-`common/esphome/`; deploy flow in `docs/esphome-deploy.md`.
+`common/`; deploy flow in `docs/esphome-deploy.md`.
 
 ## Getting Started
 

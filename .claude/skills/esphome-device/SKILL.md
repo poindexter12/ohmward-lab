@@ -12,7 +12,7 @@ validation via `uvx esphome`.
 ## Add a device
 
 1. Pick the class (see projects/CLAUDE.md): custom-hardware (consume
-   `common/esphome/base.yaml` + `diagnostics.yaml`) or upstream-package overlay
+   `common/base.yaml` + `diagnostics.yaml`) or upstream-package overlay
    (vendor package + thin overlay, NO common base). New unit of an existing
    family (hat, voice): copy a sibling unit yaml instead.
 2. Create/extend the GENERIC build `projects/<project>/firmware/esphome/<project>.yaml`:
@@ -29,7 +29,7 @@ validation via `uvx esphome`.
    and any instance overrides (esphome comment, logger level, wifi manual_ip).
    Device yamls never use `../` includes — common includes belong in the
    instance file.
-5. Add new secret NAMES to `common/esphome/secrets.yaml.example`; add
+5. Add new secret NAMES to `common/secrets.yaml.example`; add
    VALUES to `/config/secrets.yaml` on thomas by hand (user does this — no SSH).
    New device: generate key `openssl rand -base64 32`. Existing/flashed device:
    MUST reuse the exact flashed key.

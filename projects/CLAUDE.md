@@ -8,7 +8,7 @@ config in here follows.
 
 1. **Custom-hardware device** (emporia-vue-3, jura-e6, garage-door-fingerprint,
    hat-display, enphase-powerpack): our yaml owns the config. Consumes
-   `common/esphome/base.yaml` (logger/ota/captive) + `common/esphome/diagnostics.yaml`
+   `common/base.yaml` (logger/ota/captive) + `common/diagnostics.yaml`
    (wifi signal, uptime, IP/SSID, restart) via `packages:`.
 2. **Upstream-package overlay** (home-assistant-voice, nspanel): a vendor
    package provides everything; our yaml is a thin overlay (identity, API key,
@@ -27,7 +27,7 @@ config in here follows.
   instance-specific overrides (esphome comment, logger level, manual_ip).
   Generic = in the project. Instance = at the top level. Always.
 - All common includes live in the wrappers, where paths are plain
-  `common/esphome/...` / `projects/...` relative to the entry config. Device
+  `common/...` / `projects/...` relative to the entry config. Device
   yamls never path-climb (`../../..` is banned); the only include they may
   contain is a same-dir family package (`!include hat-display.yaml`).
 
@@ -40,7 +40,7 @@ config in here follows.
   value is immutable once a device is flashed — regenerating breaks the HA
   pairing.
 - WiFi zone switcher: base carries NO wifi. Every instance includes exactly
-  ONE zone package from `common/esphome/wifi/` — the three named IoT
+  ONE zone package from `common/wifi/` — the three named IoT
   endpoints: `kitchen` | `garage` | `main` — which carries the creds AND the
   fallback AP. A device not yet mapped to a zone writes its `wifi:` manually
   in the instance file instead (see emporia). Plain `wifi_ssid`/`wifi_password`
@@ -49,7 +49,7 @@ config in here follows.
   includer wins per-key. `api:` stays OUT of base (per-device key).
 - Shared: `ota_password`, `fallback_ap_password`. Exception: nspanel's OTA
   password is its wifi password (upstream migration requirement).
-- All names are cataloged in `common/esphome/secrets.yaml.example`.
+- All names are cataloged in `common/secrets.yaml.example`.
 
 ## Pinning (reproducible builds)
 
@@ -68,5 +68,5 @@ config in here follows.
 ## Validation before PR
 
 `esphome config <wrapper>.yaml` from repo root (via `uvx esphome`), with a
-dummy `secrets.yaml` at root built from `common/esphome/secrets.yaml.example`
+dummy `secrets.yaml` at root built from `common/secrets.yaml.example`
 (API keys must be valid base64: `openssl rand -base64 32`).
