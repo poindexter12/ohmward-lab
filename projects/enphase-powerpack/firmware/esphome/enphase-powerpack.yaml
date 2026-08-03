@@ -28,12 +28,9 @@ esp32:
       minimum_chip_revision: "3.0"
 
 external_components:
-  # Pulled from GitHub so only THIS yaml needs to live on the ESPHome server.
-  - source:
-      type: git
-      url: https://github.com/poindexter12/ohmward-lab
-      ref: main
-      path: projects/enphase-powerpack/firmware/esphome/components
+  # Component lives in its own public repo (Jura-style); this project just consumes it.
+  - source: github://poindexter12/enphase-powerpack-1500
+    refresh: 0s   # bypass the git component cache so component pushes build immediately
     components: [powerpack_ble]
 
 wifi:
@@ -68,6 +65,7 @@ ble_client:
 
 # Custom component: connect unbonded, subscribe directly to the telemetry char, parse JSON.
 powerpack_ble:
+  id: pp_ctl
   ble_client_id: pp_client
   service_uuid: ${json_service_uuid}
   characteristic_uuid: ${json_char_uuid}
@@ -124,3 +122,44 @@ text_sensor:
 binary_sensor:
   - platform: status
     name: "PowerPack Status"
+
+# Controls. NOTE: the PowerPack has no "battery vs grid" mode — it's an automatic
+# UPS (grid present = passthrough + charge; grid lost = battery in <10ms). To force
+# battery you physically unplug AC. So we expose only the settings that ARE
+# user-controllable, all via the proven plaintext write path to char ...0014
+# (confirmed live: toggling USB/12V physically switches those outputs, status 0x00).
+switch:
+  - platform: template
+    name: "PowerPack USB Output"      # usoe
+    optimistic: true
+    turn_on_action:
+      - lambda: 'id(pp_ctl).send_setting("usoe", 1);'
+    turn_off_action:
+      - lambda: 'id(pp_ctl).send_setting("usoe", 0);'
+  - platform: template
+    name: "PowerPack 12V Output"      # axoe
+    optimistic: true
+    turn_on_action:
+      - lambda: 'id(pp_ctl).send_setting("axoe", 1);'
+    turn_off_action:
+      - lambda: 'id(pp_ctl).send_setting("axoe", 0);'
+  - platform: template
+    name: "PowerPack Fast Charge"     # fchg
+    optimistic: true
+    turn_on_action:
+      - lambda: 'id(pp_ctl).send_setting("fchg", 1);'
+    turn_off_action:
+      - lambda: 'id(pp_ctl).send_setting("fchg", 0);'
+
+number:
+  # gicl = AC grid input current limit (how much the unit draws from the wall,
+  # shared between charging + passthrough). 150 ≈ 15 A; exact units unconfirmed.
+  # Lower it to throttle wall draw on a weak circuit; it is NOT a battery/grid switch.
+  - platform: template
+    name: "PowerPack Grid Input Limit"
+    optimistic: true
+    min_value: 0
+    max_value: 150
+    step: 10
+    set_action:
+      - lambda: 'id(pp_ctl).send_setting("gicl", (int) x);'
