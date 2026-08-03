@@ -1,6 +1,6 @@
 # Common diagnostic sensors useful on most devices.
 # Included by the root wrapper yamls:
-#   diagnostics: !include common/esphome/diagnostics.yaml
+#   diagnostics: !include common/diagnostics.yaml
 
 sensor:
   - platform: wifi_signal

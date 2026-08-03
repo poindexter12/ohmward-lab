@@ -7,9 +7,9 @@ substitutions:
   event_prefix: garage_door   # HA events: esphome.garage_door_finger_scan_* etc.
 
 packages:
-  base: !include common/esphome/base.yaml
-  wifi_zone: !include common/esphome/wifi/garage.yaml
-  diagnostics: !include common/esphome/diagnostics.yaml
+  base: !include common/base.yaml
+  wifi_zone: !include common/wifi/garage.yaml
+  diagnostics: !include common/diagnostics.yaml
   fingerprint: !include projects/fingerprint/firmware/esphome/fingerprint.yaml
 
 esphome:

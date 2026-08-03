@@ -1,5 +1,5 @@
 # WiFi zone: main — the main-area AP.
-#   wifi_zone: !include common/esphome/wifi/main.yaml
+#   wifi_zone: !include common/wifi/main.yaml
 wifi:
   ssid: !secret main_wifi_ssid
   password: !secret main_wifi_password

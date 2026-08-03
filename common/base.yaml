@@ -4,12 +4,12 @@
 #
 # Consumed by the ROOT WRAPPER yamls (paths relative to the entry config):
 #   packages:
-#     base: !include common/esphome/base.yaml
-#     wifi_zone: !include common/esphome/wifi/<kitchen|garage|main>.yaml
-#     diagnostics: !include common/esphome/diagnostics.yaml
+#     base: !include common/base.yaml
+#     wifi_zone: !include common/wifi/<kitchen|garage|main>.yaml
+#     diagnostics: !include common/diagnostics.yaml
 #     <device>: !include projects/<p>/firmware/esphome/<device>.yaml
 # NO wifi here: every instance includes exactly one zone package from
-# common/esphome/wifi/ (kitchen | garage | main), which carries the
+# common/wifi/ (kitchen | garage | main), which carries the
 # creds AND the fallback AP.
 # Requires substitutions: name, friendly_name.
 

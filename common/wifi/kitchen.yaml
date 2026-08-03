@@ -1,5 +1,5 @@
 # WiFi zone: kitchen. Root wrappers pick exactly ONE zone package:
-#   wifi_zone: !include common/esphome/wifi/kitchen.yaml
+#   wifi_zone: !include common/wifi/kitchen.yaml
 wifi:
   ssid: !secret kitchen_wifi_ssid
   password: !secret kitchen_wifi_password
