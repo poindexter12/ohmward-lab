@@ -6,16 +6,15 @@
 #   packages:
 #     base: !include ../../../../common/esphome/base.yaml
 #
-# Overrides: the including file wins per-key. A device on another wifi zone
-# sets just ssid/password in its own wifi: block (kitchen_wifi_*,
-# garage_wifi_*) and still inherits the fallback AP from here.
+# WiFi zone switcher: base provides ONLY the fallback AP. Every device must
+# also include exactly one zone package (kitchen | garage | main-bedroom):
+#   wifi_zone: !include ../../../../common/esphome/wifi/<zone>.yaml
+# Forgetting the zone still validates (AP-only) but the device won't join wifi.
 # Requires substitution: friendly_name (for the AP ssid).
 
 logger:
 
 wifi:
-  ssid: !secret wifi_ssid
-  password: !secret wifi_password
   ap:
     ssid: "${friendly_name} AP"
     password: !secret fallback_ap_password

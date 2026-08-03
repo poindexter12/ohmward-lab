@@ -7,6 +7,7 @@
 
 packages:
   base: !include ../../../../common/esphome/base.yaml
+  wifi_zone: !include ../../../../common/esphome/wifi/kitchen.yaml
   diagnostics: !include ../../../../common/esphome/diagnostics.yaml
 
 esp32:
@@ -14,10 +15,8 @@ esp32:
   framework:
     type: arduino
 
-# Kitchen wifi zone — ssid/password override common base; fallback AP inherited.
+# Zone creds come from the kitchen wifi_zone package; local tuning only.
 wifi:
-  ssid: !secret kitchen_wifi_ssid
-  password: !secret kitchen_wifi_password
   domain: .iot
   power_save_mode: none
   fast_connect: true

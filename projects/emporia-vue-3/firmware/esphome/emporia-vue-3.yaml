@@ -37,6 +37,7 @@ substitutions:
 
 packages:
   base: !include ../../../../common/esphome/base.yaml
+  wifi_zone: !include ../../../../common/esphome/wifi/main-bedroom.yaml
   diagnostics: !include ../../../../common/esphome/diagnostics.yaml
 
 esphome:
@@ -67,7 +68,7 @@ logger:
   logs:
     sensor: INFO
 
-# Credentials + fallback AP come from common base; only the LED hooks are local.
+# Creds from the main-bedroom wifi_zone package; only the LED hooks are local.
 wifi:
   on_connect:
     - light.turn_on: wifi_led
