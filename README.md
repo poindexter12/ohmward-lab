@@ -1,5 +1,12 @@
 # Ohmward Lab
 
+> **ESPHome configs migrated (2026-08-09):** the deployable esphome yamls
+> (root wrappers, `common/` packages, `projects/*/firmware/esphome/`) now
+> live in `poindexter12/jacaranda-home-automation` under `esphome/` — edit
+> them THERE; the copies here are frozen history. This repo remains the
+> home for the project material itself: hardware docs, wiring, BOMs,
+> enclosures, assets.
+
 A collection of small to medium hardware builds: ESP32-based sensors, home
 automation gadgets, measurement tools, and 3D-printed accessories.
 
